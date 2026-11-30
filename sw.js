@@ -1,4 +1,4 @@
-const CACHE = "trainsync-v22";
+const CACHE = "trainsync-v23";
 const ASSETS = [
   "/", "/index.html", "/styles.css", "/accessibility.css", "/dialog-accessibility.js", "/workout-log.css", "/garmin-readiness-ui.css", "/next-session-insight.css", "/auth-ui.js", "/app.js", "/live-workout-launch.js", "/garmin-readiness-ui.js", "/next-session-insight-ui.js",
   "/workout", "/workout.html", "/workout-live.css", "/workout-live.js", "/workout-substitution.css", "/workout-substitution-ui.js",
@@ -14,6 +14,7 @@ const ASSETS = [
 self.addEventListener("install", (event) => { self.skipWaiting(); event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS))); });
 self.addEventListener("activate", (event) => { event.waitUntil(Promise.all([caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))), self.clients.claim()])); });
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET" || new URL(event.request.url).pathname.startsWith("/api/")) return;
-  event.respondWith(fetch(event.request).then((response) => { const copy=response.clone(); caches.open(CACHE).then((cache)=>cache.put(event.request,copy)); return response; }).catch(()=>caches.match(event.request)));
+  const url = new URL(event.request.url);
+  if (event.request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/") || url.pathname.startsWith("/oauth") || url.pathname.startsWith("/reset-password")) return;
+  event.respondWith(fetch(event.request).then((response) => { if (response.ok && response.type === "basic") { const copy=response.clone(); caches.open(CACHE).then((cache)=>cache.put(event.request,copy)); } return response; }).catch(()=>caches.match(event.request)));
 });

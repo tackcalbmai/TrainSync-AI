@@ -19,6 +19,7 @@ import { completeProgramWorkout, loadNextActiveProgramWorkout } from "./lib/trai
 import { safeAuthenticatedAppPath } from "./lib/auth-redirect.mjs";
 import { browserTimezone } from "./lib/timezone.mjs";
 import { validateNewPassword } from "./lib/password-policy.mjs";
+import { clearAuthFeedback, showAuthFeedback } from "./auth-ui.js";
 
 const $ = (selector) => document.querySelector(selector);
 const commandInput = $("#commandInput");
@@ -395,6 +396,8 @@ async function submitLogSession(event) {
 function openAuth(mode = "signin") {
   const modal = $("#authModal");
   const signingUp = mode === "signup";
+  if ($("#authSubmit").disabled && !modal.hidden) return;
+  clearAuthFeedback();
   modal.hidden = false;
   document.body.classList.add("modal-open");
   $("#authMode").textContent = signingUp ? "CREATE ACCOUNT" : "SIGN IN";
@@ -405,7 +408,7 @@ function openAuth(mode = "signin") {
   modal.dataset.mode = mode;
   setTimeout(() => $("#authEmail").focus(), 30);
 }
-function closeAuth() { pendingAuthNext = null; $("#authModal").hidden = true; document.body.classList.remove("modal-open"); }
+function closeAuth() { clearAuthFeedback(); pendingAuthNext = null; $("#authModal").hidden = true; document.body.classList.remove("modal-open"); }
 
 async function submitAuth(event) {
   event.preventDefault();
@@ -413,29 +416,35 @@ async function submitAuth(event) {
   const password = $("#authPassword").value;
   const submit = $("#authSubmit");
   const signingUp = $("#authModal").dataset.mode === "signup";
-  if (!email || !password) return showToast("Enter your email and password.");
+  if (submit.disabled) return;
+  clearAuthFeedback();
+  if (!email || !password) return showAuthFeedback("Enter your email and password.");
   if (signingUp) {
     const passwordCheck = validateNewPassword(password);
-    if (!passwordCheck.valid) return showToast(passwordCheck.message);
+    if (!passwordCheck.valid) return showAuthFeedback(passwordCheck.message);
   }
   submit.disabled = true;
+  showAuthFeedback(signingUp ? "Creating account…" : "Signing in…", "pending");
   try {
     const result = signingUp ? await signUp(email, password) : await signIn(email, password);
-    if (!result?.access_token) { showToast("Account created. Check your email if confirmation is required.", true); return; }
+    if (!result?.access_token) { showAuthFeedback("Check your email to finish signing up or sign in if you already have an account.", "success"); return; }
     setAuthUi();
     const nextPath = pendingAuthNext;
     closeAuth();
     if (nextPath) { location.assign(nextPath); return; }
     await loadProfileContext();
     const programLoaded = await loadProgramWorkout();
-    if (!programLoaded && currentWorkout && !currentWorkout.programSessionId) {
-      renderWorkout(currentWorkout);
-      await persistWorkout(currentWorkout);
+    if (!programLoaded) {
+      // Do not upload a previous browser user’s cached workout into this account.
+      localStorage.removeItem("trainsync:lastWorkout");
+      currentWorkout = null;
+      currentWorkoutDbId = null;
+      await buildWorkout({ demo:true });
     }
     await Promise.all([refreshHistory(), refreshOverview()]);
     showToast(programLoaded ? "Cloud sync connected. Active program loaded ✓" : "Cloud sync connected. AI generation unlocked ✓", true);
   } catch (error) {
-    showToast(error.message);
+    if (!showAuthFeedback(error.message)) showToast(error.message);
   } finally { submit.disabled = false; }
 }
 

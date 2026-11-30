@@ -10,7 +10,24 @@ import {
 
 const RECOVERY_FLAG = "trainsync:password-recovery";
 
+export function clearAuthFeedback() {
+  const node = document.querySelector("#authFeedback");
+  if (!node) return;
+  node.textContent = "";
+  node.className = "auth-feedback";
+}
+
+export function showAuthFeedback(message, kind = "error") {
+  const modal = document.querySelector("#authModal");
+  const node = document.querySelector("#authFeedback");
+  if (!modal || modal.hidden || !node) return false;
+  node.className = "auth-feedback" + (kind === "success" ? " success" : kind === "pending" ? " pending" : "");
+  node.textContent = String(message || "");
+  return true;
+}
+
 function toast(message, success = false) {
+  if (showAuthFeedback(message, success ? "success" : "error")) return;
   const node = document.querySelector("#toast");
   if (!node) return;
   node.textContent = message;
@@ -32,6 +49,7 @@ function restoreAuthForm() {
   password.parentElement.hidden = false;
   password.required = true;
   password.autocomplete = "current-password";
+  password.minLength = 1;
   heading.textContent = "SIGN IN";
   submit.textContent = "SIGN IN";
   switchButton.hidden = false;
@@ -78,6 +96,8 @@ function installRecoveryUi() {
 
   forgot.addEventListener("click", () => {
     const modal = document.querySelector("#authModal");
+    if (document.querySelector("#authSubmit")?.disabled) return;
+    clearAuthFeedback();
     if (modal?.dataset.mode === "recovery") restoreAuthForm();
     else setRecoveryMode();
   });
@@ -106,14 +126,18 @@ function installRecoveryUi() {
     const email = String(document.querySelector("#authEmail")?.value || "").trim();
     const submit = document.querySelector("#authSubmit");
     if (!email) return toast("Enter your email address.");
+    if (submit.disabled) return;
     submit.disabled = true;
     submit.textContent = "SENDING…";
+    showAuthFeedback("Requesting a password reset link…", "pending");
     try {
-      await requestPasswordReset(email, window.location.origin);
-      toast("If an account exists for that email, a reset link has been sent.", true);
-      restoreAuthForm();
+      await requestPasswordReset(email);
+      if (!modal.hidden && modal.dataset.mode === "recovery") {
+        restoreAuthForm();
+        showAuthFeedback("If an account exists for that email, a reset link has been requested. Check your inbox and spam folder.", "success");
+      }
     } catch (error) {
-      toast(error?.message || "Could not request a password reset.");
+      if (!modal.hidden && modal.dataset.mode === "recovery") showAuthFeedback(error?.message || "Could not request a password reset.");
     } finally {
       submit.disabled = false;
       if (modal.dataset.mode === "recovery") submit.textContent = "SEND RESET LINK";
@@ -127,7 +151,7 @@ async function bootstrapAuthRedirect() {
     const result = await consumeAuthRedirect();
     if (!result) return false;
     if (result.type === "recovery") {
-      sessionStorage.setItem(RECOVERY_FLAG, "1");
+      sessionStorage.setItem(RECOVERY_FLAG, result.session.user.id);
       window.location.replace("/reset-password");
       return true;
     }
@@ -149,12 +173,14 @@ async function validateStoredAuthSession() {
     await getAuthUser(existing.access_token);
     return;
   } catch (error) {
-    if (Number(error?.status) !== 401 || !existing.refresh_token) return;
+    if (![400,401,403].includes(Number(error?.status))) return;
+    if (!existing.refresh_token) { await signOut(); window.location.reload(); return; }
   }
   try {
     await refreshSession();
   } catch (error) {
     if (![400, 401, 403].includes(Number(error?.status))) return;
+    if (getSession()?.user?.id && getSession().user.id !== existing.user?.id) return;
     await signOut();
     sessionStorage.setItem("trainsync:auth-message", "Your session expired. Sign in again.");
     window.location.reload();
