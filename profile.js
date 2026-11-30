@@ -31,14 +31,16 @@ async function loadProfile() {
     location.replace(signInRedirectUrl("/profile"));
     return;
   }
+  $("#profileSave").disabled = true;
   try {
     const profile = await getProfile();
     fillProfile(profile);
     $("#profileState").textContent = profile?.goal || profile?.experience_level || profile?.equipment?.length ? "PERSONALIZED" : "DEFAULTS";
     $("#profileState").classList.add("ready");
+    $("#profileSave").disabled = false;
   } catch (error) {
     $("#profileState").textContent = "SYNC ERROR";
-    showToast(error.message);
+    showToast(error.message + " Reload this page to retry.");
   }
 }
 
