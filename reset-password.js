@@ -1,3 +1,4 @@
+import { translate as t } from "./lib/i18n.mjs";
 import { validateNewPassword } from "./lib/password-policy.mjs";
 import { consumeAuthRedirect, getSession, signOut, updatePassword } from "./lib/supabase-client.js";
 
@@ -7,7 +8,7 @@ const state = document.querySelector("#recoveryState");
 const submit = document.querySelector("#recoverySubmit");
 
 function setState(message, ok = false) {
-  state.textContent = message;
+  state.textContent = t(message);
   state.className = `recovery-state${ok ? " ok" : ""}`;
 }
 
@@ -43,7 +44,7 @@ form.addEventListener("submit", async (event) => {
   if (!verdict.valid) return setState(verdict.message);
   if (password !== confirmation) return setState("The two passwords do not match.");
   submit.disabled = true;
-  submit.textContent = "UPDATING…";
+  submit.textContent = t("UPDATING…");
   try {
     await updatePassword(password);
     sessionStorage.removeItem(RECOVERY_FLAG);
@@ -53,7 +54,7 @@ form.addEventListener("submit", async (event) => {
   } catch (error) {
     setState(error?.message || "Could not update the password.");
     submit.disabled = false;
-    submit.textContent = "UPDATE PASSWORD";
+    submit.textContent = t("UPDATE PASSWORD");
   }
 });
 
