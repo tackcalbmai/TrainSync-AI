@@ -421,16 +421,19 @@ async function submitAuth(event) {
   submit.disabled = true;
   try {
     const result = signingUp ? await signUp(email, password) : await signIn(email, password);
-    if (!result?.access_token) { showToast("Account created. Check your email if confirmation is required.", true); return; }
+    if (!result?.access_token) { showToast("Check your email to finish signing up or sign in if you already have an account.", true); return; }
     setAuthUi();
     const nextPath = pendingAuthNext;
     closeAuth();
     if (nextPath) { location.assign(nextPath); return; }
     await loadProfileContext();
     const programLoaded = await loadProgramWorkout();
-    if (!programLoaded && currentWorkout && !currentWorkout.programSessionId) {
-      renderWorkout(currentWorkout);
-      await persistWorkout(currentWorkout);
+    if (!programLoaded) {
+      // Do not upload a previous browser user’s cached workout into this account.
+      localStorage.removeItem("trainsync:lastWorkout");
+      currentWorkout = null;
+      currentWorkoutDbId = null;
+      await buildWorkout({ demo:true });
     }
     await Promise.all([refreshHistory(), refreshOverview()]);
     showToast(programLoaded ? "Cloud sync connected. Active program loaded ✓" : "Cloud sync connected. AI generation unlocked ✓", true);
