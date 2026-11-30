@@ -289,7 +289,7 @@ async function saveFinishedWorkout() {
     showToast("Session is safe on this device, but cloud save did not finish.");
   } finally {
     button.disabled = false;
-    if (button.textContent =t(== "SAVING…") button.textContent = "SAVE & FINISH →");
+    if (button.textContent === t("SAVING…")) button.textContent = t("SAVE & FINISH →");
   }
 }
 
