@@ -32,6 +32,7 @@ function restoreAuthForm() {
   password.parentElement.hidden = false;
   password.required = true;
   password.autocomplete = "current-password";
+  password.minLength = 1;
   heading.textContent = "SIGN IN";
   submit.textContent = "SIGN IN";
   switchButton.hidden = false;
@@ -109,7 +110,7 @@ function installRecoveryUi() {
     submit.disabled = true;
     submit.textContent = "SENDING…";
     try {
-      await requestPasswordReset(email, window.location.origin);
+      await requestPasswordReset(email);
       toast("If an account exists for that email, a reset link has been sent.", true);
       restoreAuthForm();
     } catch (error) {
@@ -127,7 +128,7 @@ async function bootstrapAuthRedirect() {
     const result = await consumeAuthRedirect();
     if (!result) return false;
     if (result.type === "recovery") {
-      sessionStorage.setItem(RECOVERY_FLAG, "1");
+      sessionStorage.setItem(RECOVERY_FLAG, result.session.user.id);
       window.location.replace("/reset-password");
       return true;
     }
@@ -149,12 +150,14 @@ async function validateStoredAuthSession() {
     await getAuthUser(existing.access_token);
     return;
   } catch (error) {
-    if (Number(error?.status) !== 401 || !existing.refresh_token) return;
+    if (![400,401,403].includes(Number(error?.status))) return;
+    if (!existing.refresh_token) { await signOut(); window.location.reload(); return; }
   }
   try {
     await refreshSession();
   } catch (error) {
     if (![400, 401, 403].includes(Number(error?.status))) return;
+    if (getSession()?.user?.id && getSession().user.id !== existing.user?.id) return;
     await signOut();
     sessionStorage.setItem("trainsync:auth-message", "Your session expired. Sign in again.");
     window.location.reload();
