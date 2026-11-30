@@ -85,3 +85,21 @@ test("production headers enforce a constrained browser security policy", () => {
   assert.match(csp, /frame-ancestors 'none'/);
   assert.doesNotMatch(csp, /script-src[^;]*'unsafe-inline'/);
 });
+
+test("account feedback stays within the authentication dialog and persists until the next action", () => {
+  const html = read("index.html");
+  const modal = html.slice(html.indexOf('id="authModal"'), html.indexOf('id="logModal"'));
+  assert.match(modal, /id="authFeedback"[^>]*role="status"[^>]*aria-live="polite"/);
+  const css = read("styles.css");
+  assert.match(css, /\.auth-card \.auth-feedback:not\(:empty\)/);
+  assert.match(css, /\.auth-card \.auth-feedback\.success/);
+  const auth = read("auth-ui.js");
+  assert.match(auth, /showAuthFeedback\("Requesting a password reset link/);
+  assert.match(auth, /showAuthFeedback\("If an account exists for that email/);
+  assert.match(auth, /showAuthFeedback\(error\?\.message/);
+  const app = read("app.js");
+  const submit = app.slice(app.indexOf("async function submitAuth"), app.indexOf("async function accountAction"));
+  assert.match(submit, /showAuthFeedback\(signingUp/);
+  assert.match(submit, /showAuthFeedback\(error\.message\)/);
+  assert.match(submit, /showAuthFeedback\("Check your email/);
+});
