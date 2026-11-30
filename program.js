@@ -1,3 +1,4 @@
+import { translate as t } from "./lib/i18n.mjs";
 import { currentUser, getProfile, getSession } from "./lib/supabase-client.js";
 import {
   activateProgram,
@@ -32,7 +33,7 @@ function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>\"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[char]));
 }
 function showToast(message, success = false) {
-  toast.textContent = message;
+  toast.textContent = t(message);
   toast.className = `toast show${success ? " success" : ""}`;
   clearTimeout(showToast.timer);
   showToast.timer = setTimeout(() => { toast.className = "toast"; }, 3600);
@@ -235,7 +236,7 @@ function renderProgram() {
   if (status !== "active") {
     const blocked = activationBlocked();
     activate.disabled = blocked;
-    activate.textContent = blocked ? "REBUILD REQUIRED" : "ACTIVATE PROGRAM";
+    activate.textContent = t(blocked ? "REBUILD REQUIRED" : "ACTIVATE PROGRAM");
   }
   weekIndex = Math.min(weekIndex, Number(currentProgram.duration_weeks ?? currentProgram.durationWeeks ?? 1));
   renderValidation();
@@ -296,7 +297,7 @@ $("#programForm").addEventListener("submit", async (event) => {
     $("#programWorkspace").scrollIntoView({ behavior: "smooth", block: "start" });
     showToast("Program built and quality-gated ✓", true);
   } catch (error) {
-    $("#builderState").textContent = "BUILD FAILED";
+    $("#builderState").textContent = t("BUILD FAILED");
     showToast(error.message);
     console.error(error.data || error);
   } finally {
@@ -320,7 +321,7 @@ $("#activateProgram").addEventListener("click", async () => {
     showToast(error.message);
   } finally {
     button.disabled = false;
-    if (currentProgram?.status !== "active") button.textContent = activationBlocked() ? "REBUILD REQUIRED" : "ACTIVATE PROGRAM";
+    if (currentProgram?.status !== "active") button.textContent = t(activationBlocked() ? "REBUILD REQUIRED" : "ACTIVATE PROGRAM");
   }
 });
 

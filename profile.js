@@ -1,3 +1,4 @@
+import { translate as t } from "./lib/i18n.mjs";
 import { currentUser, getProfile, saveProfile, signOut } from "./lib/supabase-client.js";
 import { browserTimezone, normalizeSessionMinutes, normalizeTimezone } from "./lib/timezone.mjs";
 import { signInRedirectUrl } from "./lib/auth-redirect.mjs";
@@ -6,7 +7,7 @@ const $ = (selector) => document.querySelector(selector);
 const toast = $("#toast");
 
 function showToast(message, success = false) {
-  toast.textContent = message;
+  toast.textContent = t(message);
   toast.className = `toast show${success ? " success" : ""}`;
   clearTimeout(showToast.timer);
   showToast.timer = setTimeout(() => { toast.className = "toast"; }, 3400);
@@ -35,11 +36,11 @@ async function loadProfile() {
   try {
     const profile = await getProfile();
     fillProfile(profile);
-    $("#profileState").textContent = profile?.goal || profile?.experience_level || profile?.equipment?.length ? "PERSONALIZED" : "DEFAULTS";
+    $("#profileState").textContent = t(profile?.goal || profile?.experience_level || profile?.equipment?.length ? "PERSONALIZED" : "DEFAULTS");
     $("#profileState").classList.add("ready");
     $("#profileSave").disabled = false;
   } catch (error) {
-    $("#profileState").textContent = "SYNC ERROR";
+    $("#profileState").textContent = t("SYNC ERROR");
     showToast(error.message + " Reload this page to retry.");
   }
 }
@@ -48,7 +49,7 @@ $("#profileForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = $("#profileSave");
   button.disabled = true;
-  $("#profileState").textContent = "SAVING…";
+  $("#profileState").textContent = t("SAVING…");
   try {
     const timezone = normalizeTimezone($("#profileTimezone").value, browserTimezone());
     const minutes = normalizeSessionMinutes($("#profileMinutes").value);
@@ -60,11 +61,11 @@ $("#profileForm").addEventListener("submit", async (event) => {
       timezone,
       equipment: selectedEquipment(),
     });
-    $("#profileState").textContent = "PERSONALIZED";
+    $("#profileState").textContent = t("PERSONALIZED");
     $("#profileState").classList.add("ready");
     showToast("Athlete profile saved. AI context updated ✓", true);
   } catch (error) {
-    $("#profileState").textContent = "SAVE FAILED";
+    $("#profileState").textContent = t("SAVE FAILED");
     showToast(error.message);
   } finally {
     button.disabled = false;

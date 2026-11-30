@@ -1,3 +1,4 @@
+import { translate as t } from "./lib/i18n.mjs";
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/+esm";
 import { getSession, refreshSession, signIn, signUp } from "/lib/supabase-client.js";
 import { validateNewPassword } from "/lib/password-policy.mjs";
@@ -19,7 +20,7 @@ const authSubmit = document.querySelector("#authSubmit");
 let authMode = "signin";
 
 function showError(message) {
-  errorBox.textContent = message;
+  errorBox.textContent = t(message);
   errorBox.classList.remove("hidden");
 }
 
@@ -78,7 +79,7 @@ async function loadAuthorization() {
     return;
   }
 
-  status.textContent = "Loading authorization request…";
+  status.textContent = t("Loading authorization request…");
   status.classList.remove("hidden");
   const { data, error } = await supabase.auth.oauth.getAuthorizationDetails(authorizationId);
   if (error || !data) {
@@ -118,8 +119,8 @@ authForm.addEventListener("submit", async (event) => {
     if (authMode === "signup" && !result?.access_token) {
       showError("Account created. Confirm your email, then return here and sign in.");
       authMode = "signin";
-      authSubmit.textContent = "SIGN IN";
-      authSwitch.textContent = "New here? Create account";
+      authSubmit.textContent = t("SIGN IN");
+      authSwitch.textContent = t("New here? Create account");
       return;
     }
     await loadAuthorization();
@@ -127,7 +128,7 @@ authForm.addEventListener("submit", async (event) => {
     showError(error.message || "Authentication failed.");
   } finally {
     authSubmit.disabled = false;
-    authSubmit.textContent = authMode === "signup" ? "CREATE ACCOUNT" : "SIGN IN";
+    authSubmit.textContent = t(authMode === "signup" ? "CREATE ACCOUNT" : "SIGN IN");
   }
 });
 
@@ -137,8 +138,8 @@ authSwitch.addEventListener("click", () => {
   const password = document.querySelector("#password");
   password.autocomplete = authMode === "signup" ? "new-password" : "current-password";
   password.minLength = authMode === "signup" ? 8 : 1;
-  authSubmit.textContent = authMode === "signup" ? "CREATE ACCOUNT" : "SIGN IN";
-  authSwitch.textContent = authMode === "signup" ? "Already have an account? Sign in" : "New here? Create account";
+  authSubmit.textContent = t(authMode === "signup" ? "CREATE ACCOUNT" : "SIGN IN");
+  authSwitch.textContent = t(authMode === "signup" ? "Already have an account? Sign in" : "New here? Create account");
 });
 
 document.querySelector("#approve").addEventListener("click", async () => {

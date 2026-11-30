@@ -49,3 +49,5 @@ button{color:inherit}
 .auth-card .auth-feedback.success{color:#d9f9a4;border-color:#58732d;background:#202c17}
 .auth-card .auth-feedback.pending{color:#dbe4ec;border-color:#52616f;background:#202930}
 .auth-submit:disabled{opacity:.55;cursor:wait}
+
+.language-row{display:flex;justify-content:flex-end;padding:6px 0 0}.language-picker{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.language-picker select{color:var(--text);background:var(--panel,#12161a);border:1px solid var(--line-strong);border-radius:8px;padding:8px 10px;font:inherit;min-height:36px}.language-picker select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}html[lang=ru] .auth-card h2,html[lang=lv] .auth-card h2{overflow-wrap:anywhere}html[lang=ru] .bottom-nav a,html[lang=lv] .bottom-nav a{letter-spacing:0;font-size:8px}html[lang=ru] .toast,html[lang=lv] .toast{white-space:normal;width:max-content;max-width:calc(100vw - 32px);overflow-wrap:anywhere}
