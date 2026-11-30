@@ -15,24 +15,28 @@ async function establishRecoverySession() {
   if (window.location.hash) {
     try {
       const result = await consumeAuthRedirect();
-      if (result?.type === "recovery") sessionStorage.setItem(RECOVERY_FLAG, "1");
+      if (result?.type === "recovery") sessionStorage.setItem(RECOVERY_FLAG, result.session.user.id);
+      else sessionStorage.removeItem(RECOVERY_FLAG);
     } catch (error) {
       setState(error?.message || "This recovery link is invalid or expired.");
       form.hidden = true;
       return false;
     }
   }
-  const authorizedRecovery = sessionStorage.getItem(RECOVERY_FLAG) === "1";
+  const authorizedRecovery = Boolean(getSession()?.user?.id && sessionStorage.getItem(RECOVERY_FLAG) === getSession().user.id);
   if (!authorizedRecovery || !getSession()?.access_token) {
     setState("Open this page from the password-reset link sent to your email.");
     form.hidden = true;
     return false;
   }
+  form.hidden = false;
+  submit.disabled = false;
   return true;
 }
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (!getSession()?.user?.id || sessionStorage.getItem(RECOVERY_FLAG) !== getSession().user.id) return setState("Open a fresh password-reset link from your email.");
   const password = String(document.querySelector("#newPassword")?.value || "");
   const confirmation = String(document.querySelector("#confirmPassword")?.value || "");
   const verdict = validateNewPassword(password);
