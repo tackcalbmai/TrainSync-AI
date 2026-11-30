@@ -1,3 +1,4 @@
+import { translate as t } from "./lib/i18n.mjs";
 import {
   completeWorkoutSession,
   createCompletionId,
@@ -47,7 +48,7 @@ function escapeHtml(value) {
 }
 function showToast(message, success = false) {
   const toast = $("#toast");
-  toast.textContent = message;
+  toast.textContent = t(message);
   toast.className = `toast show${success ? " success" : ""}`;
   clearTimeout(showToast.timer);
   showToast.timer = setTimeout(() => { toast.className = "toast"; }, 3600);
@@ -249,7 +250,7 @@ function closeFinish() { if (!state.finishedAt) $("#finishOverlay").hidden = tru
 async function saveFinishedWorkout() {
   const button = $("#finishSave");
   button.disabled = true;
-  button.textContent = "SAVING…";
+  button.textContent = t("SAVING…");
   try {
     if (!state.completionId) { state.completionId = createCompletionId(); saveState(state); }
     if (!state.finishedAt) saveState(finishLiveWorkoutState(state));
@@ -288,7 +289,7 @@ async function saveFinishedWorkout() {
     showToast("Session is safe on this device, but cloud save did not finish.");
   } finally {
     button.disabled = false;
-    if (button.textContent === "SAVING…") button.textContent = "SAVE & FINISH →";
+    if (button.textContent =t(== "SAVING…") button.textContent = "SAVE & FINISH →");
   }
 }
 
