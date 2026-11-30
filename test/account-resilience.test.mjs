@@ -53,9 +53,9 @@ test("unauthorized request never retries as another account",async t=>{
 
 test("profile save requires returned row for the current account",async t=>{
   setup(t);globalThis.fetch=async()=>json([]);
-  await assert.rejects(saveProfile({timezone:"Europe/Riga"}),/Profile save was not confirmed/);
+  await assert.rejects(saveProfile({timezone:"Europe/Riga",default_workout_minutes:50}),/Profile save was not confirmed/);
   globalThis.fetch=async()=>json([{user_id:"user-a"}]);
-  assert.equal((await saveProfile({timezone:"Europe/Riga"})).user_id,"user-a");
+  assert.equal((await saveProfile({timezone:"Europe/Riga",default_workout_minutes:50})).user_id,"user-a");
 });
 
 test("sign-in rejects incomplete responses without replacing the session",async t=>{
