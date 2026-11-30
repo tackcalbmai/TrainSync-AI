@@ -57,6 +57,7 @@ export default async function handler(req, res) {
   const token = bearerToken(req); const user = await authenticate(token); if (!user) return res.status(401).json({ error: "SIGN_IN_REQUIRED" });
   if (req.method === "GET") { const imports = await recentImports(token, user.id).catch(() => []); return res.status(200).json({ ...providerState(), imports }); }
 
+  if (req.body?.consentVersion !== "2026-11-30") return res.status(400).json({ error: "CONSENT_REQUIRED", message: "Confirm the current FIT import privacy notice before uploading." });
   let activity;
   try { const bytes = decodeBase64Fit(req.body?.fitBase64); activity = parseGarminFitActivity(bytes, { providerActivityId: req.body?.providerActivityId || null }); }
   catch (error) { return res.status(400).json({ error: error?.message === "FIT_FILE_TOO_LARGE" ? "FIT_FILE_TOO_LARGE" : "FIT_PARSE_FAILED", message: fitParseMessage(error) }); }
@@ -66,14 +67,14 @@ export default async function handler(req, res) {
   if (duplicate?.status === "imported") return duplicateResponse(res, activity, duplicate);
 
   if (!activity.isStrength) {
-    const metadata = { reason: "NOT_STRENGTH_ACTIVITY", summary: activity.summary };
+    const metadata = { reason: "NOT_STRENGTH_ACTIVITY", consentVersion: req.body.consentVersion, summary: activity.summary };
     const ignored = duplicate || await createImportRaceSafe(token, user.id, providerActivityId, activity.fileHash, { user_id: user.id, provider: "garmin", provider_activity_id: providerActivityId, fit_file_hash: activity.fileHash, sport: activity.sport, sub_sport: activity.subSport, started_at: activity.startedAt, completed_at: activity.completedAt, status: "ignored", metadata });
     if (ignored?.status === "imported") return duplicateResponse(res, activity, ignored);
     await patchImport(token, ignored.id, { status: "ignored", metadata });
     return res.status(422).json({ error: "NOT_STRENGTH_ACTIVITY", importId: ignored?.id, activity });
   }
   if (!activity.sets.length) {
-    const metadata = { warning: "NO_STRENGTH_SETS_FOUND", summary: activity.summary };
+    const metadata = { warning: "NO_STRENGTH_SETS_FOUND", consentVersion: req.body.consentVersion, summary: activity.summary };
     const parsed = duplicate || await createImportRaceSafe(token, user.id, providerActivityId, activity.fileHash, { user_id: user.id, provider: "garmin", provider_activity_id: providerActivityId, fit_file_hash: activity.fileHash, sport: activity.sport, sub_sport: activity.subSport, started_at: activity.startedAt, completed_at: activity.completedAt, status: "parsed", metadata });
     if (parsed?.status === "imported") return duplicateResponse(res, activity, parsed);
     await patchImport(token, parsed.id, { status: "parsed", metadata });
@@ -91,7 +92,7 @@ export default async function handler(req, res) {
   const matchedWorkout = matchedTarget?.matchSource === "workout" ? matchedTarget : null;
   const linkedWorkoutId = matchedProgramSession?.workout_id || matchedWorkout?.id || null;
   let importRow = duplicate;
-  const baseMetadata = { summary: activity.summary, match, matchedProgramSessionId:matchedProgramSession?.id || null, matchedWorkoutId:linkedWorkoutId };
+  const baseMetadata = { consentVersion: req.body.consentVersion, summary: activity.summary, match, matchedProgramSessionId:matchedProgramSession?.id || null, matchedWorkoutId:linkedWorkoutId };
   if (!importRow) {
     importRow = await createImportRaceSafe(token, user.id, providerActivityId, activity.fileHash, { user_id: user.id, provider: "garmin", provider_activity_id: providerActivityId, fit_file_hash: activity.fileHash, sport: activity.sport, sub_sport: activity.subSport, started_at: activity.startedAt, completed_at: activity.completedAt, status: "parsed", metadata: baseMetadata });
     if (importRow?.status === "imported") return duplicateResponse(res, activity, importRow);
@@ -127,7 +128,7 @@ export default async function handler(req, res) {
     });
     await rest(token, "set_results", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(setRows) });
 
-    const committedMetadata = { summary: activity.summary, title: activity.title, setCount: setRows.length, timedSetCount: setRows.filter((row) => row.metric_type === "duration_seconds").length, match, matchedProgramSessionId:matchedProgramSession?.id || null, matchedWorkoutId:linkedWorkoutId, workoutStatusUpdated:false, programSessionStatusUpdated:false, adaptation:null };
+    const committedMetadata = { consentVersion: req.body.consentVersion, summary: activity.summary, title: activity.title, setCount: setRows.length, timedSetCount: setRows.filter((row) => row.metric_type === "duration_seconds").length, match, matchedProgramSessionId:matchedProgramSession?.id || null, matchedWorkoutId:linkedWorkoutId, workoutStatusUpdated:false, programSessionStatusUpdated:false, adaptation:null };
     await patchImport(token, importRow.id, { status: "imported", workout_session_id: session.id, error_code: null, metadata:committedMetadata });
     importCommitted = true;
 
@@ -144,13 +145,13 @@ export default async function handler(req, res) {
       }
     }
     const adaptation = adaptationSummary(adaptationResult);
-    const metadata = { summary: activity.summary, title: activity.title, setCount: setRows.length, timedSetCount: setRows.filter((row) => row.metric_type === "duration_seconds").length, match, matchedProgramSessionId:matchedProgramSession?.id || null, matchedWorkoutId:linkedWorkoutId, workoutStatusUpdated, programSessionStatusUpdated, adaptation };
+    const metadata = { consentVersion: req.body.consentVersion, summary: activity.summary, title: activity.title, setCount: setRows.length, timedSetCount: setRows.filter((row) => row.metric_type === "duration_seconds").length, match, matchedProgramSessionId:matchedProgramSession?.id || null, matchedWorkoutId:linkedWorkoutId, workoutStatusUpdated, programSessionStatusUpdated, adaptation };
     await patchImport(token, importRow.id, { status: "imported", workout_session_id: session.id, error_code: null, metadata }).catch(() => {});
     return res.status(200).json({ imported: true, duplicate: false, providerActivityId, workoutSessionId: session.id, matchedProgramSessionId: matchedProgramSession?.id || null, matchedWorkoutId: linkedWorkoutId, workoutStatusUpdated, programSessionStatusUpdated, adaptation, match, activity });
   } catch (error) {
     if (!importCommitted) {
       await cleanupSession(token, session?.id);
-      if (importRow?.id) await patchImport(token, importRow.id, { status: "failed", error_code: "IMPORT_FAILED", metadata: { message: error.message, summary: activity.summary, match } }).catch(() => {});
+      if (importRow?.id) await patchImport(token, importRow.id, { status: "failed", error_code: "IMPORT_FAILED", metadata: { message: error.message, consentVersion: req.body.consentVersion, summary: activity.summary, match } }).catch(() => {});
       return res.status(500).json({ error: "IMPORT_FAILED", message: "The FIT activity could not be saved. Your existing training data was not changed." });
     }
     return res.status(500).json({ error: "POST_IMPORT_UPDATE_FAILED", message: "The FIT activity was saved, but a follow-up program status update needs retry." });

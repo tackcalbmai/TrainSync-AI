@@ -135,6 +135,7 @@ async function loadProviderState() {
 }
 
 function selectFile(file) {
+  $("#fitConsent").checked = false;
   selectedFile = null;
   $("#fitDrop").classList.remove("has-file");
   $("#importButton").disabled = true;
@@ -157,11 +158,11 @@ function selectFile(file) {
   selectedFile = file;
   $("#fitDrop").classList.add("has-file");
   $("#fitFileName").textContent = file.name;
-  $("#importButton").disabled = false;
+  $("#importButton").disabled = !$("#fitConsent").checked;
 }
 
 async function importFit() {
-  if (!selectedFile) return;
+  if (!selectedFile || !$("#fitConsent").checked) return;
   const button = $("#importButton");
   const resultBox = $("#importResult");
   button.disabled = true;
@@ -172,7 +173,7 @@ async function importFit() {
     const result = await request("/api/import-fit", {
       method:"POST",
       headers:{ "Content-Type":"application/json" },
-      body:JSON.stringify({ fitBase64 }),
+      body:JSON.stringify({ fitBase64, consentVersion: "2026-11-30" }),
     });
     const match = result.match;
     let message = result.duplicate ? "This Garmin activity was already imported." : `Imported ${result.activity?.summary?.totalSets || 0} working sets.`;
@@ -200,13 +201,15 @@ async function importFit() {
     showToast(details);
   } finally {
     button.innerHTML = "IMPORT FIT <b>↗</b>";
-    button.disabled = !selectedFile;
+    $("#fitConsent").checked = false;
+    button.disabled = true;
   }
 }
 
 if (!currentUser()) {
   location.replace(signInRedirectUrl("/integrations"));
 } else {
+  $("#fitConsent").addEventListener("change", () => { $("#importButton").disabled = !selectedFile || !$("#fitConsent").checked; });
   $("#fitFile").addEventListener("change", (event) => selectFile(event.target.files?.[0] || null));
   $("#importButton").addEventListener("click", importFit);
   loadProviderState();
