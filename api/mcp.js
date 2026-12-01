@@ -1,3 +1,6 @@
+import { auditGeneratedPrescription } from "../lib/prescription-evidence-gate.mjs";
+import { loadAthleteProfile, loadTrainingContext } from "../lib/generate-handler.mjs";
+import { exerciseKeysForEquipment } from "../lib/exercise-catalog.mjs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
@@ -138,7 +141,7 @@ export function createTrainSyncServer(auth) {
   server.registerTool("create_workout_draft", {
     title: "Create and save strength workout draft",
     description:
-      "Use this when the user asks you to create or prepare a strength workout. Choose canonical exerciseKey values and use the catalog metric for every set. The draft is saved to TrainSync and is not sent to Garmin.",
+      "Use this when the user asks you to create or prepare a strength workout. Choose canonical exerciseKey values and use the catalog metric for every set. The draft is saved to TrainSync and is not sent to Garmin. Unconfirmed weights are removed; the user must select and log those loads manually. Catalog and program-quality checks run before saving.",
     inputSchema: {
       title: z.string().min(1),
       scheduledDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -169,7 +172,11 @@ export function createTrainSyncServer(auth) {
         content:[{ type:"text", text:`Workout draft rejected: ${error?.message || "invalid exercise prescription"}` }],
       };
     }
-    const validation = validateWorkout(workout);
+    const [profile,trainingContext] = await Promise.all([loadAthleteProfile(auth.token,userId),loadTrainingContext(auth.token,userId)]);
+    const evidence = auditGeneratedPrescription(workout,{trainingContext,allowedKeys:exerciseKeysForEquipment(profile?.equipment||[])});
+    workout = evidence.workout;
+    const structural = validateWorkout(workout);
+    const validation = {valid:structural.valid&&evidence.valid,errors:[...structural.errors,...evidence.errors],warnings:[...structural.warnings,...evidence.warnings]};
     if (!validation.valid) {
       return { isError: true, content: [{ type: "text", text: `Workout failed validation with ${validation.errors.length} error(s).` }] };
     }
@@ -187,7 +194,7 @@ export function createTrainSyncServer(auth) {
       },
       content: [{
         type: "text",
-        text: `Created and saved ${summary.title}: ${summary.exercises} exercises, ${summary.sets} working sets, ${summary.durationMinutes} minutes for ${summary.scheduledDate}.`,
+        text: `Created and saved ${summary.title}: ${summary.exercises} exercises, ${summary.sets} working sets, ${summary.durationMinutes} minutes for ${summary.scheduledDate}. ${evidence.audit.loadDecisions.filter(x=>x.status==="unconfirmed_load_removed").length} unconfirmed load targets removed. Evidence-informed quality checks are not clinical validation.`,
       }],
     };
   });
