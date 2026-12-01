@@ -40,5 +40,5 @@ test("active workout and auth flows retain their dedicated exit controls",()=>{
 test("localization and shared mobile stylesheet are included in offline cache",()=>{
   const sw=read("sw.js");
   for(const asset of ["/mobile-shell.css","/lib/i18n.mjs","/lib/i18n-messages.mjs"])assert.ok(sw.includes('"'+asset+'"'),asset);
-  assert.match(sw,/trainsync-v30/);
+  assert.match(sw,/trainsync-v31/);
 });

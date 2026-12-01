@@ -73,3 +73,8 @@ test("same title and date cannot override incompatible exercise identity or tied
   assert.equal(matchGarminActivityToWorkout(activity,[workout]).matched,true);
   assert.equal(matchGarminActivityToWorkout(activity,[workout,{...workout,id:"two"}]).matched,false);
 });
+
+test("legacy planned exercise without stored key resolves its exact registered catalog identity",()=>{
+  const target=targetForGarminSet({exerciseKey:"barbell_bent_over_row",exerciseName:"Barbell Bent Over Row",setIndex:1},{payload:{exercises:[{name:"Barbell Bent-Over Row",sets:[{targetReps:8}]}]}});
+  assert.equal(target.plannedExerciseKey,"barbell_bent_over_row");
+});
