@@ -59,7 +59,7 @@ async function launch() {
   if (!validation.valid) return show("This workout must pass validation before it can start.");
 
   const active = readJson(ACTIVE_KEY);
-  if (active?.workout && !active.finishedAt && sameWorkout(active.workout, workout)) {
+  if (active?.workout && active.uploadState !== "saved" && sameWorkout(active.workout, workout)) {
     location.href = "/workout";
     return;
   }
@@ -74,7 +74,7 @@ async function launch() {
     show(error.message || "Could not prepare the workout.");
   } finally {
     button.disabled = false;
-    button.innerHTML = "START WORKOUT <span>→</span>";
+    button.innerHTML = `${t("START WORKOUT")} <span>→</span>`;
   }
 }
 
@@ -82,7 +82,7 @@ function refreshResumeLabel() {
   if (!button) return;
   const active = readJson(ACTIVE_KEY);
   const current = readJson("trainsync:lastWorkout");
-  if (active?.workout && current && sameWorkout(active.workout, current) && !active.finishedAt) button.innerHTML = "RESUME WORKOUT <span>→</span>";
+  if (active?.workout && current && sameWorkout(active.workout, current) && active.uploadState !== "saved") button.innerHTML = `${t(active.finishedAt ? "RETRY SAVE →" : "RESUME WORKOUT")} <span>→</span>`;
 }
 
 button?.addEventListener("click", launch);
