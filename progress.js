@@ -66,10 +66,10 @@ function renderExerciseRows(exercises) {
     const changeClass = change > 0 ? "positive" : change < 0 ? "negative" : "";
     const changeLabel = change == null ? "—" : `${change > 0 ? "+" : ""}${change.toFixed(1)}%`;
     return `<div class="exercise-progress-row">
-      <div><strong>${escapeHtml(exerciseLabel(row.key,row.name))}</strong><small>${labelCount(row.sets,"sets")} · last ${escapeHtml(row.latestAt ? new Intl.DateTimeFormat(getLanguage(), { day: "numeric", month: "short" }).format(new Date(row.latestAt)) : "—")}</small></div>
+      <div><strong>${escapeHtml(exerciseLabel(row.key,row.name))}</strong><small>${labelCount(row.sets,"sets")} · ${t("last")} ${escapeHtml(row.latestAt ? new Intl.DateTimeFormat(getLanguage(), { day: "numeric", month: "short" }).format(new Date(row.latestAt)) : "—")}</small></div>
       <div class="number"><strong>${escapeHtml(displayWeight(row.bestE1rmKg || row.bestWeightKg))}</strong><small>${t(row.bestE1rmKg ? "EST. 1RM" : "BEST LOAD")}</small></div>
-      <div class="number volume"><strong>${escapeHtml(displayWeight(row.volumeKg, { compact: true }))}</strong><small>TOTAL VOLUME</small></div>
-      <div class="number change ${changeClass}"><strong>${escapeHtml(changeLabel)}</strong><small>8-WEEK CHANGE</small></div>
+      <div class="number volume"><strong>${escapeHtml(displayWeight(row.volumeKg, { compact: true }))}</strong><small>${t("TOTAL VOLUME")}</small></div>
+      <div class="number change ${changeClass}"><strong>${escapeHtml(changeLabel)}</strong><small>${t("8-WEEK CHANGE")}</small></div>
     </div>`;
   }).join("");
 }

@@ -52,8 +52,8 @@ function dateLabel(iso) {
   const today = new Date();
   const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
   const same = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-  if (same(date, today)) return "Today";
-  if (same(date, tomorrow)) return "Tomorrow";
+  if (same(date, today)) return t("Today");
+  if (same(date, tomorrow)) return t("Tomorrow");
   return new Intl.DateTimeFormat(getLanguage(), { weekday: "short", day: "numeric", month: "short" }).format(date);
 }
 function showToast(message, success = false) {
@@ -481,7 +481,7 @@ function renderHistory(rows) {
   if (!visible.length) { list.innerHTML = `<div class="history-empty">${t("No synced workouts yet.")}</div>`; return; }
   list.innerHTML = visible.slice(0, 5).map((row) => `<button class="history-item" data-db-id="${escapeHtml(row.id)}" data-client-id="${escapeHtml(row.client_workout_id)}">
     <span><strong>${escapeHtml(t(row.title))}</strong><small>${escapeHtml(row.scheduled_date || t("Unscheduled"))}</small></span>
-    <em>${escapeHtml(row.status.toUpperCase())}</em>
+    <em>${escapeHtml(t(row.status.toUpperCase()))}</em>
   </button>`).join("");
   for (const button of list.querySelectorAll(".history-item")) {
     button.addEventListener("click", () => {

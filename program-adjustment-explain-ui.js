@@ -26,15 +26,15 @@ function dateLabel(value) {
 }
 function auditDetails(model) {
   const meta = [
-    model.scienceVersion ? `SCIENCE ${model.scienceVersion}` : null,
+    model.scienceVersion ? `${t("Science contract")} ${model.scienceVersion}` : null,
     model.reasonCode ? model.reasonCode.replaceAll("_", " ") : null,
-    model.rules.length ? `${model.rules.length} RULE${model.rules.length === 1 ? "" : "S"}` : null,
-    model.claims.length ? `${model.claims.length} CLAIM${model.claims.length === 1 ? "" : "S"}` : null,
+    model.rules.length ? `${t("Rules")}: ${model.rules.length}` : null,
+    model.claims.length ? `${t("Claims")}: ${model.claims.length}` : null,
   ].filter(Boolean).join(" · ");
-  return `<details class="adjustment-audit"><summary>${t("SCIENTIFIC AUDIT")}</summary>${model.reasonText ? `<p>${escapeHtml(model.reasonText)}</p>` : ""}${meta ? `<small>${escapeHtml(meta)}</small>` : ""}</details>`;
+  return `<details class="adjustment-audit"><summary>${t("SCIENTIFIC AUDIT")}</summary>${model.reasonText ? `<p>${escapeHtml(t(model.reasonText))}</p>` : ""}${meta ? `<small>${escapeHtml(meta)}</small>` : ""}</details>`;
 }
 function card(item) {
-  const model = explainProgramAdjustment(item);
+  const model = explainProgramAdjustment(item,getLanguage());
   const confidence = model.confidencePct == null ? "NOT SCORED" : "RULE-BASED SCORE · NOT A PROBABILITY";
   const meta = [t(confidence),t(model.evidenceLevel==="heuristic"?(model.claims.length?"EVIDENCE-INFORMED HEURISTIC":"PRODUCT HEURISTIC"):`${model.evidenceLevel.toUpperCase()} EVIDENCE`), dateLabel(model.createdAt)].filter(Boolean).join(" · ");
   return `<article class="adjustment adjustment-explained">

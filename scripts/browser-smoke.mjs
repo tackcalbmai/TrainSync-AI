@@ -96,6 +96,7 @@ try{
               if(path==="/")await page.locator("#exerciseList .exercise-item").first().waitFor();
               if(path==="/profile")await page.waitForFunction(()=>!document.querySelector("#profileSave").disabled);
               await layout(page,lang);
+              if(path==="/integrations"){await page.locator("#providerState").filter({hasText:translate("WAITING FOR GARMIN ACCESS",lang)}).waitFor();assert.equal(await page.locator("#importList").innerText(),translate("No Garmin activity imports yet.",lang));}
             }
           },lang,{width,height:852});
         }
