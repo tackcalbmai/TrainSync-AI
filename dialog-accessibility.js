@@ -34,7 +34,7 @@ document.addEventListener("keydown", (event) => {
   if (!activeDialog || !isVisible(activeDialog)) return;
 
   if (event.key === "Escape") {
-    const close = activeDialog.querySelector('[aria-label="Close"], .auth-close, .log-close, .edit-close, .substitution-close');
+    const close = activeDialog.querySelector('[data-dialog-close], [aria-label="Close"], .auth-close, .log-close, .edit-close, .substitution-close');
     if (close && !close.disabled) {
       event.preventDefault();
       close.click();

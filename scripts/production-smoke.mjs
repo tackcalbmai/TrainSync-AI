@@ -75,7 +75,7 @@ async function main() {
   await checkPage("/reset-password", "Choose a new password");
   await checkPage("/oauth/consent", "SECURE AUTHORIZATION");
   await checkPage("/manifest.webmanifest", "TrainSync AI");
-  await checkPage("/sw.js", "trainsync-v26");
+  await checkPage("/sw.js", "trainsync-v27");
   await checkPage("/next-session-insight-ui.js", "buildNextSessionInsight");
   await checkPage("/program-missed-session-ui.js", "resolve_missed_session");
   await checkPage("/program-adjustment-explain-ui.js", "WHY THIS CHANGED");

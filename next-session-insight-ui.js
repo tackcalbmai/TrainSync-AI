@@ -23,7 +23,7 @@ async function renderInsights(workout){
     if(token!==renderToken)return;
     const rows=[...document.querySelectorAll("#exerciseList .exercise-item")];
     workout.exercises.forEach((exercise,index)=>{
-      const insight=buildNextSessionInsight({exercise,setResults,adjustments,programSessionId:workout.programSessionId||null,units:profile?.units||"metric"});
+      const insight=buildNextSessionInsight({exercise,setResults,adjustments,programSessionId:workout.programSessionId||null,units:profile?.units||"metric",language:getLanguage()});
       const row=rows[index];if(!row||!insight?.text)return;
       const line=document.createElement("div");line.className="next-session-insight";line.innerHTML=`<span>${escapeHtml(insight.text)}</span>`;row.appendChild(line);
     });

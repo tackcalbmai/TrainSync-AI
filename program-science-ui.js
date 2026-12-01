@@ -39,23 +39,23 @@ function traceMarkup(item) {
   const claims = claimIds.map((id) => ALL_CLAIMS[id]).filter(Boolean);
   const sourceMarkup = sources.length
     ? sources.slice(0, 5).map((source) => `<a href="${escapeHtml(source.url)}" target="_blank" rel="noreferrer"><strong>${escapeHtml(source.title)}</strong><small>${escapeHtml(String(source.year || ""))} · ${escapeHtml(source.type || "source")}</small></a>`).join("")
-    : '<div class="science-empty">No external evidence claim is attached to this exact rule. It is a product guardrail.</div>';
+    : `<div class="science-empty">${t("No external evidence claim is attached to this exact rule. It is a product guardrail.")}</div>`;
   const claimMarkup = claims.length
     ? claims.map((claim) => `<li>${escapeHtml(claim.statement)}</li>`).join("")
-    : '<li>This exact implementation is intentionally classified as a product heuristic.</li>';
+    : `<li>${t("This exact implementation is intentionally classified as a product heuristic.")}</li>`;
   return `<div class="science-trace-main">
-    <div class="science-trace-badges"><span>${escapeHtml(evidenceLabel(item))}</span><span>${escapeHtml(confidenceLabel(item.decision_confidence))}</span></div>
+    <div class="science-trace-badges"><span>${escapeHtml(t(evidenceLabel(item)))}</span><span>${escapeHtml(t(confidenceLabel(item.decision_confidence)))}</span></div>
     <strong>${escapeHtml(titleCase(item.adjustment_type))}</strong>
-    <p>${escapeHtml(item.reason_text)}</p>
+    <p>${escapeHtml(t(item.reason_text))}</p>
     <details class="science-trace-details">
-      <summary>WHY THIS CHANGED</summary>
+      <summary>${t("WHY THIS CHANGED")}</summary>
       <dl>
-        <div><dt>Decision source</dt><dd>${escapeHtml(titleCase(item.decision_source || "deterministic"))}</dd></div>
-        <div><dt>Science contract</dt><dd>${escapeHtml(item.science_version || "legacy")}</dd></div>
-        <div><dt>Rule</dt><dd>${escapeHtml(ruleKeys.length ? ruleKeys.map(titleCase).join(" · ") : "Unbound / manual")}</dd></div>
+        <div><dt>${t("Decision source")}</dt><dd>${escapeHtml(titleCase(item.decision_source || "deterministic"))}</dd></div>
+        <div><dt>${t("Science contract")}</dt><dd>${escapeHtml(item.science_version || "legacy")}</dd></div>
+        <div><dt>${t("Rule")}</dt><dd>${escapeHtml(ruleKeys.length ? ruleKeys.map(titleCase).join(" · ") : "Unbound / manual")}</dd></div>
       </dl>
-      <div class="science-trace-claims"><b>WHAT THE EVIDENCE ACTUALLY SUPPORTS</b><ul>${claimMarkup}</ul></div>
-      <div class="science-trace-sources"><b>SOURCES</b>${sourceMarkup}</div>
+      <div class="science-trace-claims"><b>${t("WHAT THE EVIDENCE ACTUALLY SUPPORTS")}</b><ul>${claimMarkup}</ul></div>
+      <div class="science-trace-sources"><b>${t("SOURCES")}</b>${sourceMarkup}</div>
     </details>
   </div>`;
 }

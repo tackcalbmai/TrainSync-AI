@@ -36,11 +36,11 @@ function auditDetails(model) {
 function card(item) {
   const model = explainProgramAdjustment(item);
   const confidence = model.confidencePct == null ? "NOT SCORED" : "RULE-BASED SCORE · NOT A PROBABILITY";
-  const meta = [confidence, `${model.evidenceLevel.toUpperCase()} EVIDENCE`, dateLabel(model.createdAt)].filter(Boolean).join(" · ");
+  const meta = [t(confidence),t(model.evidenceLevel==="heuristic"?(model.claims.length?"EVIDENCE-INFORMED HEURISTIC":"PRODUCT HEURISTIC"):`${model.evidenceLevel.toUpperCase()} EVIDENCE`), dateLabel(model.createdAt)].filter(Boolean).join(" · ");
   return `<article class="adjustment adjustment-explained">
-    <div class="adjustment-head"><strong>${escapeHtml(model.title)}</strong><span>WHY THIS CHANGED</span></div>
-    <p>${escapeHtml(model.why)}</p>
-    <div class="adjustment-change">${escapeHtml(model.change)}</div>
+    <div class="adjustment-head"><strong>${escapeHtml(t(model.title))}</strong><span>${t("WHY THIS CHANGED")}</span></div>
+    <p>${escapeHtml(t(model.why))}</p>
+    <div class="adjustment-change">${escapeHtml(t(model.change))}</div>
     <small>${escapeHtml(meta)}</small>
     ${auditDetails(model)}
   </article>`;
@@ -48,10 +48,10 @@ function card(item) {
 function render() {
   if (!list || !count) return;
   rendering = true;
-  count.textContent = `${adjustments.length} CHANGE${adjustments.length === 1 ? "" : "S"}`;
+  count.textContent = labelCount(adjustments.length,"changes");
   list.innerHTML = adjustments.length
     ? adjustments.slice(0, 8).map(card).join("")
-    : '<div class="empty-program">No adaptations yet. The program changes after real performance data, not because a calendar page turned.</div>';
+    : `<div class="empty-program">${t("No adaptations yet. The program changes after real performance data, not because a calendar page turned.")}</div>`;
   queueMicrotask(() => { rendering = false; });
 }
 async function refresh() {

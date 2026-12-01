@@ -129,7 +129,7 @@ function renderWorkout(workout, validation = validateWorkout(workout)) {
   $("#setMetric").textContent = workout.totalSets;
   const validationState = $("#validationState");
   validationState.className = `validation-state${validation.valid ? "" : " error"}`;
-  validationState.innerHTML = validation.valid ? `<span>✓</span> ${t(workout.programSessionId ? "PROGRAM SESSION READY" : "WORKOUT VALID")}` : `<span>!</span> ${validation.errors.length} VALIDATION ERRORS`;
+  validationState.innerHTML = validation.valid ? `<span>✓</span> ${t(workout.programSessionId ? "PROGRAM SESSION READY" : "WORKOUT VALID")}` : `<span>!</span> ${t("Validation errors")}: ${validation.errors.length}`;
   publishButton.disabled = !validation.valid;
   const completed = workout.status === "completed";
   logSessionButton.disabled = completed || !validation.valid;
@@ -139,7 +139,7 @@ function renderWorkout(workout, validation = validateWorkout(workout)) {
     const sets = item.sets.length;
     const first = item.sets[0] || {};
     const target = metricType(first) === "duration_seconds"
-      ? rangeLabel(first.minDurationSeconds, first.maxDurationSeconds, first.targetDurationSeconds, "SEC")
+      ? rangeLabel(first.minDurationSeconds, first.maxDurationSeconds, first.targetDurationSeconds, t("SEC"))
       : rangeLabel(first.minReps, first.maxReps, first.targetReps);
     const display = first.weightKg != null ? displayWeight(first.weightKg) : null;
     const rir = first.targetRir == null ? "" : ` · ${first.targetRir} RIR`;
@@ -150,7 +150,7 @@ function renderWorkout(workout, validation = validateWorkout(workout)) {
       <div class="exercise-index">${String(index + 1).padStart(2, "0")}</div>
       <div class="exercise-name"><strong>${escapeHtml(exerciseLabel(item.exerciseKey,item.name))}</strong><small>${escapeHtml(String(item.group || item.role || "strength").split(" + ").map(x=>t(x)).join(" · "))}</small></div>
       <div class="exercise-load"><strong>${escapeHtml(load)}</strong><small>${display ? `${metricLabel} · ${t("LOAD")}` : metricLabel}</small></div>
-      <div class="exercise-rest"><strong>${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, "0")}</strong><small>REST</small></div>
+      <div class="exercise-rest"><strong>${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, "0")}</strong><small>${t("REST")}</small></div>
     </div>`;
   }).join("");
 }
@@ -237,14 +237,13 @@ async function publishWorkout() {
   if (garminProviderMode !== "official") return showToast("Official Garmin sync is not available yet. No Garmin account was changed.");
   publishButton.disabled = true;
   processStrip.classList.add("active");
-  const states = ["RESOLVING GARMIN EXERCISES…", "VALIDATING WORKOUT STEPS…", "SENDING THROUGH OFFICIAL GARMIN PROVIDER…"];
-  for (const state of states) { processStrip.textContent = state; await new Promise((resolve) => setTimeout(resolve, 300)); }
+  processStrip.textContent = t("SENDING TO GARMIN…");
   try {
     if (getSession() && !currentWorkoutDbId) await persistWorkout(currentWorkout);
     const result = await api("/api/publish", { workout:currentWorkout });
     currentWorkout = { ...currentWorkout, status:"published" };
     $("#lastPublish").textContent = t("just now");
-    processStrip.textContent = `SENT TO GARMIN · ${result.providerResourceId}`;
+    processStrip.textContent = `${t("SENT TO GARMIN")} · ${result.providerResourceId}`;
     localStorage.setItem("trainsync:lastWorkout", JSON.stringify(currentWorkout));
     if (getSession() && currentWorkoutDbId) {
       await updateWorkoutStatus(currentWorkoutDbId, "published", currentWorkout);
@@ -508,7 +507,7 @@ function renderWeek(rows) {
     return date >= monday && date <= sunday;
   }).sort((a, b) => a.scheduled_date.localeCompare(b.scheduled_date));
   $("#weekSessionCount").textContent = labelCount(weekly.length,"sessions");
-  if (!weekly.length) { list.innerHTML = '<div class="history-empty">No scheduled sessions this week.</div>'; return; }
+  if (!weekly.length) { list.innerHTML = `<div class="history-empty">${t("No scheduled sessions this week.")}</div>`; return; }
   const nextIndex = weekly.findIndex((row) => row.status !== "completed" && new Date(`${row.scheduled_date}T23:59:59`) >= now);
   list.innerHTML = weekly.slice(0, 5).map((row, index) => {
     const date = new Date(`${row.scheduled_date}T12:00:00`);
