@@ -1,6 +1,6 @@
 import { parseGarminFitActivity } from "../lib/garmin-fit.mjs";
 import { matchGarminActivityToWorkout, targetForGarminSet } from "../lib/garmin-activity-ingestion.mjs";
-import { normalizeExerciseKey } from "../lib/progress.mjs";
+
 import { runProgramAdaptation } from "../lib/adaptation-service.mjs";
 import { methodNotAllowed } from "../lib/http.mjs";
 
@@ -59,11 +59,13 @@ export default async function handler(req, res) {
 
   if (req.body?.consentVersion !== "2026-11-30") return res.status(400).json({ error: "CONSENT_REQUIRED", message: "Confirm the current FIT import privacy notice before uploading." });
   let activity;
-  try { const bytes = decodeBase64Fit(req.body?.fitBase64); activity = parseGarminFitActivity(bytes, { providerActivityId: req.body?.providerActivityId || null }); }
+  try { const bytes = decodeBase64Fit(req.body?.fitBase64); activity = parseGarminFitActivity(bytes); }
   catch (error) { return res.status(400).json({ error: error?.message === "FIT_FILE_TOO_LARGE" ? "FIT_FILE_TOO_LARGE" : "FIT_PARSE_FAILED", message: fitParseMessage(error) }); }
 
   const providerActivityId = activity.providerActivityId;
-  const duplicate = await existingImport(token, user.id, providerActivityId, activity.fileHash).catch(() => null);
+  let duplicate;
+  try { duplicate=await existingImport(token,user.id,providerActivityId,activity.fileHash); }
+  catch { return res.status(503).json({error:"IMPORT_LOOKUP_FAILED",message:"Could not check for duplicate imports. No new import was started."}); }
   if (duplicate?.status === "imported") return duplicateResponse(res, activity, duplicate);
 
   if (!activity.isStrength) {
@@ -108,8 +110,8 @@ export default async function handler(req, res) {
     const setRows = activity.sets.map((set) => {
       const target = targetForGarminSet(set, targetPlan);
       const timed = set.metricType === "duration_seconds";
-      const canonicalKey = target.plannedExerciseKey || normalizeExerciseKey(set.exerciseName);
-      const canonicalName = target.plannedExercise || set.exerciseName;
+      const canonicalKey = set.exerciseKey || `garmin_unresolved_${activity.fileHash.slice(0,24)}_${set.exerciseOrder}`;
+      const canonicalName = set.exerciseName;
       return {
         user_id: user.id, session_id: session.id, exercise_name: canonicalName, exercise_key: canonicalKey, exercise_order: set.exerciseOrder, set_index: set.setIndex,
         metric_type: timed ? "duration_seconds" : "reps",
@@ -152,7 +154,7 @@ export default async function handler(req, res) {
     if (!importCommitted) {
       await cleanupSession(token, session?.id);
       if (importRow?.id) await patchImport(token, importRow.id, { status: "failed", error_code: "IMPORT_FAILED", metadata: { message: error.message, consentVersion: req.body.consentVersion, summary: activity.summary, match } }).catch(() => {});
-      return res.status(500).json({ error: "IMPORT_FAILED", message: "The FIT activity could not be saved. Your existing training data was not changed." });
+      return res.status(500).json({ error: "IMPORT_FAILED", message: "The FIT activity could not be saved. Check your history before retrying; storage cleanup could not be guaranteed." });
     }
     return res.status(500).json({ error: "POST_IMPORT_UPDATE_FAILED", message: "The FIT activity was saved, but a follow-up program status update needs retry." });
   }

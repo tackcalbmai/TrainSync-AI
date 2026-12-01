@@ -20,3 +20,10 @@ Garmin Personal API is intended only for an individual's own non-commercial data
 
 ## Release gates
 Approval and actual authorization; real device verification for supported workout types, sets, reps, recorded weight and time; retry-safe deduplication; provenance and consent; explicit unknown values; disconnection and deletion. Garmin-recorded measurements may be incomplete or incorrect. Manual FIT import remains a fallback until official synchronization is implemented and verified.
+
+## FIT import integrity policy
+Official FIT documentation: https://developer.garmin.com/fit/file-types/activity/ and https://developer.garmin.com/fit/articles/cookbook/decoding_activity_files.html . FIT may include planned workout steps and actual activity measurements; one is not evidence of the other.
+
+Missing numeric fields remain unknown. Only unique exact reviewed category/subtype pairs resolve canonical identity; compatible mappings and workout-step labels alone are insufficient. Unresolved movements keep a per-file identity and the recorded display label, not a guessed canonical key. Similarity scores are ranking heuristics, not probabilities. Automatic plan linking requires exact working-set coverage, same-day match, and separation from alternate candidates. Extra sets, mismatched metrics, unknown identities and ambiguous candidates remain standalone imports for review. These are conservative product rules, not claims about Garmin's sensor accuracy.
+
+Manual upload identity uses the server-calculated file hash rather than a client-supplied activity ID. A failed duplicate lookup blocks new import. This does not yet guarantee transactional idempotency: concurrent requests and interrupted database writes still need a transactional server-side claim/commit and verification against the actual Supabase schema. Do not enable automatic delivery until these gates and real-device FIT fixtures pass.

@@ -38,3 +38,27 @@ test("keeps duration-only Garmin strength sets instead of dropping them", () => 
   assert.equal(activity.summary.timedSets, 2);
   assert.equal(activity.summary.totalVolumeKg, 0);
 });
+
+test("missing and explicit zero measurements remain distinct",()=>{
+  const result=normalizeGarminActivity({sessionMesgs:[{sport:"training",subSport:"strength_training",avgHeartRate:null,totalCalories:null}],setMesgs:[{repetitions:8,weight:null,wktStepIndex:null},{repetitions:8,weight:0}]});
+  assert.equal(result.sets[0].weightKg,null);
+  assert.equal(result.sets[1].weightKg,0);
+  assert.equal(result.sets[0].garmin.workoutStepIndex,null);
+  assert.equal(result.summary.averageHeartRate,null);
+  assert.equal(result.summary.calories,null);
+});
+test("unique exact FIT enum pair establishes identity; compatible or missing pair does not",()=>{
+  const result=normalizeGarminActivity({sessionMesgs:[{sport:"training",subSport:"strength_training"}],workoutStepMesgs:[{messageIndex:0,wktStepName:"Barbell Bench Press"}],setMesgs:[{repetitions:8,category:[0],categorySubtype:[6],wktStepIndex:0},{repetitions:8,category:[28],categorySubtype:[37]},{repetitions:8,wktStepIndex:0}]});
+  assert.equal(result.sets[0].exerciseKey,"dumbbell_bench_press");
+  assert.equal(result.sets[0].exerciseName,"Dumbbell Bench Press");
+  assert.equal(result.sets[1].exerciseKey,null);
+  assert.equal(result.sets[2].exerciseKey,null);
+});
+test("explicit running activity is not relabeled strength by incidental set messages",()=>{
+  assert.equal(normalizeGarminActivity({sessionMesgs:[{sport:"running"}],setMesgs:[{repetitions:8}]}).isStrength,false);
+});
+
+test("FIT enum strings with SDK casing resolve identically to numeric IDs",()=>{
+  const result=normalizeGarminActivity({sessionMesgs:[{sport:"training",subSport:"strength_training"}],setMesgs:[{repetitions:8,category:["benchPress"],categorySubtype:["barbellBenchPress"]}]});
+  assert.equal(result.sets[0].exerciseKey,"barbell_bench_press");
+});
