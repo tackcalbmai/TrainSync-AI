@@ -31,7 +31,7 @@ async function fixture(browser, language, viewport, authenticated=true){
   const row={id:dbId,user_id:session.user.id,client_workout_id:workout.id,revision:workout.revision,title:workout.title,status:"draft",scheduled_date:workout.scheduledDate,payload:workout};
   await context.route("**/*",async route=>{
     const req=route.request(),url=new URL(req.url()),path=url.pathname,method=req.method();
-    const json=(data,status=200)=>route.fulfill({status,contentType:"application/json",headers:{"access-control-allow-origin":origin,"access-control-allow-headers":"*","access-control-allow-methods":"GET,POST,PATCH,OPTIONS"},body:JSON.stringify(data)});
+    const json=(data,status=200)=>route.fulfill({status,contentType:"application/json",headers:{"access-control-allow-origin":origin,"access-control-allow-headers":"authorization, apikey, content-type, prefer, x-client-info, accept-profile, content-profile","access-control-allow-methods":"GET,POST,PATCH,OPTIONS"},body:JSON.stringify(data)});
     if(url.origin===origin){
       if(path==="/api/generate")return json({workout,validation:validateWorkout(workout),summary:workoutSummary(workout)});
       if(path==="/api/publish")return json({mode:"mock",connected:false,authorizationValid:false});
@@ -130,6 +130,7 @@ try{
       await run(browser,name+" actual workout and retry after reload",async({page,stats})=>{
         await page.goto(origin+"/");
         await page.locator("#exerciseList .exercise-item").first().waitFor();
+        await page.waitForLoadState("networkidle");
         await page.locator("#startWorkoutButton").click();
         await page.waitForURL("**/workout");
         await page.locator("#actualMetric").waitFor();
@@ -150,6 +151,7 @@ try{
         await page.locator("#finishSave").filter({hasText:translate("RETRY SAVE →","ru")}).waitFor();
         await page.locator("#finishSave").click();
         await page.waitForURL(origin+"/");
+        await page.waitForLoadState("networkidle");
         const {saveAttempts,completionPayloads}=stats();
         assert.equal(saveAttempts,2);
         assert.equal(completionPayloads[0].p_completion_key,completionPayloads[1].p_completion_key);
