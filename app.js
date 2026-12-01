@@ -1,4 +1,4 @@
-import { translate as t, getLanguage, exerciseLabel, labelCount } from "./lib/i18n.mjs";
+import { workoutTitle, translate as t, getLanguage, exerciseLabel, labelCount } from "./lib/i18n.mjs";
 import {
   completeWorkoutSession,
   createCompletionId,
@@ -52,8 +52,8 @@ function dateLabel(iso) {
   const today = new Date();
   const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
   const same = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-  if (same(date, today)) return "Today";
-  if (same(date, tomorrow)) return "Tomorrow";
+  if (same(date, today)) return t("Today");
+  if (same(date, tomorrow)) return t("Tomorrow");
   return new Intl.DateTimeFormat(getLanguage(), { weekday: "short", day: "numeric", month: "short" }).format(date);
 }
 function showToast(message, success = false) {
@@ -121,7 +121,7 @@ function setAuthUi() {
 
 function renderWorkout(workout, validation = validateWorkout(workout)) {
   currentWorkout = workout;
-  $("#workoutTitle").textContent = t(workout.title);
+  $("#workoutTitle").textContent = workoutTitle(workout.title);
   $("#workoutDate").textContent = dateLabel(workout.scheduledDate);
   $("#workoutIntensity").textContent = t(String(workout.intensity || "program").toUpperCase());
   $("#durationMetric").textContent = workout.estimatedDurationMinutes;
@@ -182,7 +182,7 @@ async function loadProgramWorkout() {
     $("#cloudSyncState").textContent = t("Active program synced");
     return true;
   } catch (error) {
-    showToast(error.message === "ACTIVE_PROGRAM_SESSION_INVALID" ? "Active program session needs review before training." : `Program: ${error.message}`);
+    showToast(error.message === "ACTIVE_PROGRAM_SESSION_INVALID" ? "Active program session needs review before training." : `${t("Program")}: ${t(error.message)}`);
     return false;
   }
 }
@@ -197,7 +197,7 @@ async function persistWorkout(workout) {
     return row;
   } catch (error) {
     $("#cloudSyncState").textContent = t("Cloud sync failed");
-    showToast(`Cloud sync: ${error.message}`);
+    showToast(`${t("Cloud sync")}: ${t(error.message)}`);
     return null;
   }
 }
@@ -274,7 +274,7 @@ async function openLogSession() {
     manualCompletionWorkoutId = currentWorkout.id;
   }
 
-  $("#logTitle").textContent = t(currentWorkout.title);
+  $("#logTitle").textContent = workoutTitle(currentWorkout.title);
   $("#logDuration").value = currentWorkout.estimatedDurationMinutes || 50;
   $("#logFinishedAt").value = localDatetimeValue();
   $("#logNotes").value = "";
@@ -480,8 +480,8 @@ function renderHistory(rows) {
   const visible = (rows || []).filter((row) => row.status !== "archived");
   if (!visible.length) { list.innerHTML = `<div class="history-empty">${t("No synced workouts yet.")}</div>`; return; }
   list.innerHTML = visible.slice(0, 5).map((row) => `<button class="history-item" data-db-id="${escapeHtml(row.id)}" data-client-id="${escapeHtml(row.client_workout_id)}">
-    <span><strong>${escapeHtml(t(row.title))}</strong><small>${escapeHtml(row.scheduled_date || t("Unscheduled"))}</small></span>
-    <em>${escapeHtml(row.status.toUpperCase())}</em>
+    <span><strong>${escapeHtml(workoutTitle(row.title))}</strong><small>${escapeHtml(row.scheduled_date || t("Unscheduled"))}</small></span>
+    <em>${escapeHtml(t(row.status.toUpperCase()))}</em>
   </button>`).join("");
   for (const button of list.querySelectorAll(".history-item")) {
     button.addEventListener("click", () => {
@@ -515,14 +515,14 @@ function renderWeek(rows) {
     const done = row.status === "completed";
     const next = index === nextIndex;
     const state = done ? "DONE" : next ? "NEXT" : row.status === "published" ? "READY" : "PLANNED";
-    return `<div class="week-row${next ? " active" : ""}"><span>${escapeHtml(dayLabel)}</span><strong>${escapeHtml(t(row.title))}</strong><em class="${done ? "done" : ""}">${escapeHtml(t(state))}</em></div>`;
+    return `<div class="week-row${next ? " active" : ""}"><span>${escapeHtml(dayLabel)}</span><strong>${escapeHtml(workoutTitle(row.title))}</strong><em class="${done ? "done" : ""}">${escapeHtml(t(state))}</em></div>`;
   }).join("");
 }
 
 async function refreshHistory() {
   if (!currentUser()) { renderHistory([]); renderWeek([]); return; }
   try { const rows = await listWorkouts(30); renderHistory(rows); renderWeek(rows); }
-  catch (error) { showToast(`Saved workouts: ${error.message}`); }
+  catch (error) { showToast(`${t("Saved workouts")}: ${t(error.message)}`); }
 }
 function resetOverview() {
   $("#strengthTrendValue").textContent = "—";

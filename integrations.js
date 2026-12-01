@@ -1,4 +1,4 @@
-import { translate as t, getLanguage, exerciseLabel, labelCount } from "./lib/i18n.mjs";
+import { workoutTitle, translate as t, getLanguage, exerciseLabel, labelCount } from "./lib/i18n.mjs";
 import { currentUser, getSession, refreshSession } from "./lib/supabase-client.js";
 import { signInRedirectUrl } from "./lib/auth-redirect.mjs";
 
@@ -46,25 +46,25 @@ async function request(path, options = {}, retry = true) {
 }
 
 function formatDate(value) {
-  if (!value) return "Unknown time";
+  if (!value) return t("Unknown time");
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Unknown time";
+  if (Number.isNaN(date.getTime())) return t("Unknown time");
   return new Intl.DateTimeFormat(getLanguage(), { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
 function renderImports(imports = []) {
   const list = $("#importList");
   if (!Array.isArray(imports) || !imports.length) {
-    list.innerHTML = '<div class="empty-state">No Garmin activity imports yet.</div>';
+    list.innerHTML = `<div class="empty-state">${t("No Garmin activity imports yet.")}</div>`;
     return;
   }
   list.innerHTML = imports.map((item) => {
     const match = item?.metadata?.match;
-    const matched = match?.matched && match?.best?.title ? ` · matched ${match.best.title}` : "";
-    const title = item?.metadata?.title || item?.metadata?.summary?.title || "Garmin activity";
+    const matched = match?.matched && match?.best?.title ? ` · ${t("Matched workout")}: ${workoutTitle(match.best.title)}` : "";
+    const title = item?.metadata?.title || item?.metadata?.summary?.title || t("Garmin activity");
     return `<div class="import-row">
-      <div><strong>${escapeHtml(title)}</strong><small>${escapeHtml(formatDate(item.completed_at || item.started_at || item.created_at))}${escapeHtml(matched)}</small></div>
-      <span class="status ${escapeHtml(item.status)}">${escapeHtml(String(item.status || "unknown").toUpperCase())}</span>
+      <div><strong>${escapeHtml(workoutTitle(title))}</strong><small>${escapeHtml(formatDate(item.completed_at || item.started_at || item.created_at))}${escapeHtml(matched)}</small></div>
+      <span class="status ${escapeHtml(item.status)}">${escapeHtml(t(String(item.status || "unknown").toUpperCase()))}</span>
     </div>`;
   }).join("");
 }
@@ -90,6 +90,7 @@ function renderProviderSummary(activity = {}, training = {}) {
   const anyOfficial = trainingConnected || activityConnected;
   const bothOfficial = trainingConnected && activityConnected;
   const pill = $("#providerState");
+  $("#providerHeading").textContent = t(anyOfficial ? "Garmin synchronization" : "Official API access pending");
 
   if (bothOfficial) {
     pill.textContent = t("GARMIN CONNECTED");
@@ -111,9 +112,9 @@ function renderProviderSummary(activity = {}, training = {}) {
   if (training.mode === "mock") {
     note.textContent = t("Training publishing is running through the explicit mock provider: no Garmin account is modified. Activity API automatic delivery is also not connected. TrainSync never uses unofficial Garmin login APIs.");
   } else if (trainingConnected && activityConnected) {
-    note.textContent = "Official Garmin Training and Activity providers are connected for this account. FIT projection and ingestion remain the deterministic boundaries around external Garmin data.";
+    note.textContent = t("Official Garmin Training and Activity providers are connected for this account. FIT projection and ingestion remain the deterministic boundaries around external Garmin data.");
   } else if (training.mode === "official" && training.transportConfigured) {
-    note.textContent = "The official Training API transport is configured, but this user is not fully authorized yet. TrainSync will not fall back to mock or claim a publish succeeded.";
+    note.textContent = t("The official Training API transport is configured, but this user is not fully authorized yet. TrainSync will not fall back to mock or claim a publish succeeded.");
   } else {
     note.textContent = t("Official Garmin cloud access is not connected yet. FIT projection and FIT activity ingestion are ready, and TrainSync will not use unofficial Garmin login APIs.");
   }
@@ -167,7 +168,7 @@ async function importFit() {
   const button = $("#importButton");
   const resultBox = $("#importResult");
   button.disabled = true;
-  button.innerHTML = "IMPORTING…";
+  button.textContent = t("IMPORTING…");
   resultBox.hidden = true;
   try {
     const fitBase64 = await fileToDataUrl(selectedFile);
@@ -177,13 +178,13 @@ async function importFit() {
       body:JSON.stringify({ fitBase64, consentVersion: "2026-11-30" }),
     });
     const match = result.match;
-    let message = result.duplicate ? "This Garmin activity was already imported." : `Imported ${result.activity?.summary?.totalSets || 0} working sets.`;
+    let message = result.duplicate ? t("This Garmin activity was already imported.") : `${t("Imported working sets")}: ${new Intl.NumberFormat(getLanguage()).format(result.activity?.summary?.totalSets || 0)}.`;
     if (match?.matched && match.best?.title) {
-      message += ` <strong>Matched to ${escapeHtml(match.best.title)}</strong> (${Math.round((match.best.score || 0) * 100)}%).`;
+      message += ` <strong>${t("Matched workout")}: ${escapeHtml(workoutTitle(match.best.title))}</strong>.`;
     } else if (match?.best?.title) {
-      message += ` Best possible plan match was ${escapeHtml(match.best.title)}, but confidence was not high enough to auto-link it.`;
+      message += ` ${t("Possible match (not linked)")}: ${escapeHtml(workoutTitle(match.best.title))}.`;
     } else {
-      message += " No planned workout was auto-linked.";
+      message += ` ${t("No planned workout was auto-linked.")}`;
     }
     resultBox.innerHTML = message;
     resultBox.className = "import-result success";
@@ -196,12 +197,12 @@ async function importFit() {
       : error.data?.error === "NO_STRENGTH_SETS_FOUND"
         ? "The activity is strength-like, but Garmin did not include usable set messages."
         : error.message;
-    resultBox.textContent = details;
+    resultBox.textContent = t(details);
     resultBox.className = "import-result";
     resultBox.hidden = false;
     showToast(details);
   } finally {
-    button.innerHTML = "IMPORT FIT <b>↗</b>";
+    button.innerHTML = `${t("IMPORT FIT")} <b>↗</b>`;
     $("#fitConsent").checked = false;
     button.disabled = true;
   }

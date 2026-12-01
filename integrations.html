@@ -35,7 +35,7 @@
           <div class="integration-card-head">
             <div>
               <div class="eyebrow subtle">CONNECTION STATE</div>
-              <h2>Official API access pending</h2>
+              <h2 id="providerHeading">Official API access pending</h2>
             </div>
             <span class="state-pill waiting" id="providerState">CHECKING GARMIN STATE</span>
           </div>
@@ -48,6 +48,12 @@
             <div><small>MANUAL FIT IMPORT</small><strong class="ready">AVAILABLE</strong></div>
           </div>
           <p class="provider-note" id="providerNote">TrainSync never uses unofficial Garmin login APIs and never reports a mock publish as a real Garmin connection.</p>
+        </article>
+
+        <article class="integration-card">
+          <h2>Automatic synchronization</h2>
+          <p class="provider-note">Automatic workout delivery and activity import require official Garmin Connect API access and your authorization. Your watch syncs with Garmin Connect; TrainSync exchanges data with Garmin Connect, not directly with the watch.</p>
+          <details class="metric-help"><summary>Direct Bluetooth connection</summary><p>The web app cannot use Bluetooth in iPhone Safari. A separate native app and compatible Connect IQ watch app could exchange messages, but this does not replace Garmin Connect activity and training APIs.</p><a href="https://developer.garmin.com/gc-developer-program/overview/" target="_blank" rel="noopener noreferrer">Garmin developer documentation</a></details>
         </article>
 
         <article class="integration-card import-card">
