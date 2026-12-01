@@ -1,0 +1,2 @@
+# Browser verification
+The Browser UX workflow runs real Chromium and WebKit processes with mocked API and Supabase responses. It checks all six workspace pages at 320px and 393px in English, Russian and Latvian, checks language switching and recovery feedback, and exercises a locally saved workout through an intentional failed upload, reload and retry. It never writes to the production backend. These are browser integration tests against controlled fixtures, not a live Garmin or Supabase verification, native iOS keyboard test, or WCAG compliance audit.

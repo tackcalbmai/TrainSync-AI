@@ -56,6 +56,7 @@ function showToast(message, success = false) {
 }
 function isImperial() { return profile?.units === "imperial"; }
 function displayWeight(kg) {
+  if (kg == null || kg === "") return null;
   const n = Number(kg);
   if (!Number.isFinite(n)) return null;
   return isImperial() ? n * KG_TO_LB : n;
@@ -148,7 +149,7 @@ function renderCurrent() {
   $("#targetRest").textContent = item.restSec ? fmtTime(item.restSec) : "—";
   $("#targetRir").textContent = item.targetRir == null ? "—" : `RIR ${item.targetRir}`;
   $("#lastTime strong").textContent = latestHistoryLabel(item.exerciseKey);
-  $("#actualMetricLabel").childNodes[0].nodeValue = item.metricType === "duration_seconds" ? "SECONDS " : "REPS ";
+  $("#actualMetricLabel").childNodes[0].nodeValue = t(item.metricType === "duration_seconds" ? "SECONDS" : "REPS") + " ";
   $("#actualMetric").max = item.metricType === "duration_seconds" ? "3600" : "500";
   $("#actualMetric").value = defaultMetric(item);
   $("#actualWeight").value = inputWeightFromKg(item.targetWeightKg);
@@ -291,7 +292,8 @@ async function initialize() {
   const launch = readJson(LAUNCH_KEY);
   const existing = readJson(ACTIVE_KEY);
 
-  if (launch?.workout) {
+  if (existing?.workout && existing.finishedAt && existing.uploadState !== "saved") { state=existing; clearLaunch(); }
+  else if (launch?.workout) {
     if (existing?.workout && !existing.finishedAt && !sameWorkout(existing.workout, launch.workout)) {
       const replace = window.confirm(t("A different live workout is already saved on this device. Start the new workout and replace the old live state?"));
       state = replace ? createLiveWorkoutState({ workout:launch.workout, workoutDbId:launch.workoutDbId }) : existing;
@@ -303,7 +305,11 @@ async function initialize() {
   else { location.href = "/"; return; }
 
   renderAll();
-  if (state.finishedAt && state.uploadState !== "saved") openFinish();
+  if (state.finishedAt && state.uploadState !== "saved") {
+    openFinish();
+    $("#finishSave").textContent = t("RETRY SAVE →");
+    $("#finishNetworkHint").textContent = t("Your completed sets remain saved on this device. Retry when the connection is available.");
+  }
   else showRestIfNeeded();
 }
 

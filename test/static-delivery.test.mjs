@@ -43,7 +43,7 @@ test("all local static assets referenced by HTML exist", () => {
 
 test("PWA cache version and repaired feature assets stay in the offline bundle", () => {
   const serviceWorker = read("sw.js");
-  assert.match(serviceWorker, /trainsync-v27/);
+  assert.match(serviceWorker, /trainsync-v28/);
   for (const asset of [
     "/accessibility.css",
     "/dialog-accessibility.js",

@@ -11,6 +11,7 @@ const MIME = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml",
   ".webmanifest": "application/manifest+json",
 };
@@ -56,7 +57,8 @@ const server = createServer(async (req, res) => {
     const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
     if (url.pathname.startsWith("/api/")) return await handleApi(req, res, url);
 
-    const requested = url.pathname === "/" ? "/index.html" : url.pathname;
+    const route = url.pathname === "/oauth/consent" ? "/oauth-consent" : url.pathname;
+    const requested = route === "/" ? "/index.html" : ["/program","/history","/progress","/profile","/integrations","/workout","/reset-password","/oauth-consent","/privacy"].includes(route) ? route + ".html" : route;
     const safePath = normalize(requested).replace(/^([.][.][/\\])+/, "");
     const filePath = join(ROOT, safePath);
     if (!filePath.startsWith(ROOT)) {
