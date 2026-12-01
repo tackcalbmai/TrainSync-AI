@@ -1,3 +1,4 @@
+import { translate as t } from "./lib/i18n.mjs";
 import { validateNewPassword } from "./lib/password-policy.mjs";
 import {
   consumeAuthRedirect,
@@ -22,7 +23,7 @@ export function showAuthFeedback(message, kind = "error") {
   const node = document.querySelector("#authFeedback");
   if (!modal || modal.hidden || !node) return false;
   node.className = "auth-feedback" + (kind === "success" ? " success" : kind === "pending" ? " pending" : "");
-  node.textContent = String(message || "");
+  node.textContent = t(message);
   return true;
 }
 
@@ -30,7 +31,7 @@ function toast(message, success = false) {
   if (showAuthFeedback(message, success ? "success" : "error")) return;
   const node = document.querySelector("#toast");
   if (!node) return;
-  node.textContent = message;
+  node.textContent = t(message);
   node.className = `toast show${success ? " success" : ""}`;
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => { node.className = "toast"; }, 4200);
@@ -50,11 +51,11 @@ function restoreAuthForm() {
   password.required = true;
   password.autocomplete = "current-password";
   password.minLength = 1;
-  heading.textContent = "SIGN IN";
-  submit.textContent = "SIGN IN";
+  heading.textContent = t("SIGN IN");
+  submit.textContent = t("SIGN IN");
   switchButton.hidden = false;
-  switchButton.textContent = "New here? Create account";
-  forgot.textContent = "Forgot password?";
+  switchButton.textContent = t("New here? Create account");
+  forgot.textContent = t("Forgot password?");
 }
 
 function setRecoveryMode() {
@@ -69,10 +70,10 @@ function setRecoveryMode() {
   password.value = "";
   password.required = false;
   password.parentElement.hidden = true;
-  heading.textContent = "RESET PASSWORD";
-  submit.textContent = "SEND RESET LINK";
+  heading.textContent = t("RESET PASSWORD");
+  submit.textContent = t("SEND RESET LINK");
   switchButton.hidden = true;
-  forgot.textContent = "Back to sign in";
+  forgot.textContent = t("Back to sign in");
   document.querySelector("#authEmail")?.focus();
 }
 
@@ -91,7 +92,7 @@ function installRecoveryUi() {
   forgot.type = "button";
   forgot.id = "authForgot";
   forgot.className = "auth-switch";
-  forgot.textContent = "Forgot password?";
+  forgot.textContent = t("Forgot password?");
   switchButton.insertAdjacentElement("afterend", forgot);
 
   forgot.addEventListener("click", () => {
@@ -128,7 +129,7 @@ function installRecoveryUi() {
     if (!email) return toast("Enter your email address.");
     if (submit.disabled) return;
     submit.disabled = true;
-    submit.textContent = "SENDING…";
+    submit.textContent = t("SENDING…");
     showAuthFeedback("Requesting a password reset link…", "pending");
     try {
       await requestPasswordReset(email);
@@ -140,7 +141,7 @@ function installRecoveryUi() {
       if (!modal.hidden && modal.dataset.mode === "recovery") showAuthFeedback(error?.message || "Could not request a password reset.");
     } finally {
       submit.disabled = false;
-      if (modal.dataset.mode === "recovery") submit.textContent = "SEND RESET LINK";
+      if (modal.dataset.mode === "recovery") submit.textContent = t("SEND RESET LINK");
     }
   }, { capture:true });
 }

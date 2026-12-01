@@ -1,3 +1,4 @@
+import { translate as t } from "./lib/i18n.mjs";
 import { currentUser, getProfile, listSetResults, listWorkoutSessions } from "./lib/supabase-client.js";
 import { epleyE1rmKg, summarizeProgress } from "./lib/progress.mjs";
 import { signInRedirectUrl } from "./lib/auth-redirect.mjs";
@@ -6,7 +7,7 @@ const $ = (selector) => document.querySelector(selector);
 const KG_TO_LB = 2.2046226218;
 let units = "metric";
 function escapeHtml(value) { return String(value ?? "").replace(/[&<>\"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[char])); }
-function showToast(message) { const toast = $("#toast"); toast.textContent = message; toast.className = "toast show"; clearTimeout(showToast.timer); showToast.timer = setTimeout(() => { toast.className = "toast"; }, 3400); }
+function showToast(message) { const toast = $("#toast"); toast.textContent = t(message); toast.className = "toast show"; clearTimeout(showToast.timer); showToast.timer = setTimeout(() => { toast.className = "toast"; }, 3400); }
 function dateLabel(value) { if (!value) return "—"; return new Intl.DateTimeFormat("en", { day: "2-digit", month: "short", year: "2-digit" }).format(new Date(value)); }
 function durationLabel(seconds) { const total = Math.max(0, Number(seconds) || 0), hours = Math.floor(total / 3600), minutes = Math.round((total % 3600) / 60); return hours ? `${hours}h ${minutes}m` : `${minutes}m`; }
 function displayWeight(kg, { volume = false } = {}) { const amount = Number(kg); if (!Number.isFinite(amount) || amount <= 0) return "—"; const converted = units === "imperial" ? amount * KG_TO_LB : amount, suffix = units === "imperial" ? "lb" : "kg"; if (volume && converted >= 1000) return `${(converted / 1000).toFixed(converted >= 10000 ? 0 : 1)}k ${suffix}`; return `${converted.toFixed(converted >= 100 ? 0 : 1)} ${suffix}`; }
@@ -67,6 +68,6 @@ async function load() {
     $("#historyState").textContent = summary.hasData ? "LIVE DATA" : "READY TO LOG";
     $("#historyState").classList.add("ready");
     renderSessions(sessions, sets); renderBestLifts(summary);
-  } catch (error) { $("#historyState").textContent = "SYNC ERROR"; showToast(error.message || "Could not load training history."); }
+  } catch (error) { $("#historyState").textContent = t("SYNC ERROR"); showToast(error.message || "Could not load training history."); }
 }
 load();

@@ -10,8 +10,9 @@
   <link rel="stylesheet" href="/integrations.css" />
   <link rel="stylesheet" href="/accessibility.css" />
   <title>Garmin Integration · TrainSync AI</title>
+  <link rel="stylesheet" href="/mobile-shell.css" />
 </head>
-<body>
+<body class="has-tabbar">
   <div class="noise"></div>
   <div class="app-shell integration-shell">
     <header class="topbar">
@@ -21,6 +22,7 @@
       </a>
       <a class="integration-back" href="/">← TRAIN</a>
     </header>
+    <div class="language-row" data-language-selector></div>
 
     <main class="integration-main">
       <section class="integration-intro">
@@ -85,15 +87,18 @@
     <footer><a href="/privacy">Privacy policy</a></footer>
     </main>
 
-    <nav class="bottom-nav" aria-label="Primary navigation">
-      <a href="/"><span>▰</span>TRAIN</a>
-      <a href="/history"><span>≡</span>HISTORY</a>
-      <a href="/progress"><span>↗</span>PROGRESS</a>
-      <a href="/profile"><span>●</span>PROFILE</a>
-    </nav>
+    
   </div>
 
+<nav class="app-tabbar" aria-label="Primary navigation">
+  <a href="/"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6m4-8v10m10-10v10m4-8v6M7 12h10"/></svg><span>TRAIN</span></a>
+  <a href="/program"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m4 4h3m-3 3h7"/></svg><span>PROGRAM</span></a>
+  <a href="/history"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v6l4 2"/></svg><span>HISTORY</span></a>
+  <a href="/progress"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4m0 16h16M8 15l4-4 3 2 5-6m-5 0h5v5"/></svg><span>PROGRESS</span></a>
+  <a href="/profile"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>PROFILE</span></a>
+</nav>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/lib/i18n.mjs"></script>
   <script type="module" src="/integrations.js"></script>
 </body>
 </html>

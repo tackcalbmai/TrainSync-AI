@@ -1,3 +1,4 @@
+import { translate as t } from "./lib/i18n.mjs";
 import { currentUser, getProfile, listSetResults, listWorkoutSessions } from "./lib/supabase-client.js";
 import { summarizeProgress } from "./lib/progress.mjs";
 import { signInRedirectUrl } from "./lib/auth-redirect.mjs";
@@ -12,7 +13,7 @@ function escapeHtml(value) {
 
 function showToast(message) {
   const toast = $("#toast");
-  toast.textContent = message;
+  toast.textContent = t(message);
   toast.className = "toast show";
   clearTimeout(showToast.timer);
   showToast.timer = setTimeout(() => { toast.className = "toast"; }, 3400);
@@ -97,7 +98,7 @@ async function load() {
     renderPrList(summary.exercises);
     renderExerciseRows(summary.exercises);
   } catch (error) {
-    $("#progressState").textContent = "SYNC ERROR";
+    $("#progressState").textContent = t("SYNC ERROR");
     showToast(error.message || "Could not load progress.");
   }
 }
