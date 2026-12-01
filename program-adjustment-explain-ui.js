@@ -1,3 +1,4 @@
+import { translate as t, getLanguage, exerciseLabel, labelCount } from "./lib/i18n.mjs";
 import { listProgramAdjustments, listPrograms } from "./lib/program-client.js";
 import { explainProgramAdjustment } from "./lib/adaptation-explanation.mjs";
 
@@ -21,7 +22,7 @@ function dateLabel(value) {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("en", { day:"numeric", month:"short", year:"numeric" }).format(date);
+  return new Intl.DateTimeFormat(getLanguage(), { day:"numeric", month:"short", year:"numeric" }).format(date);
 }
 function auditDetails(model) {
   const meta = [
@@ -30,7 +31,7 @@ function auditDetails(model) {
     model.rules.length ? `${model.rules.length} RULE${model.rules.length === 1 ? "" : "S"}` : null,
     model.claims.length ? `${model.claims.length} CLAIM${model.claims.length === 1 ? "" : "S"}` : null,
   ].filter(Boolean).join(" · ");
-  return `<details class="adjustment-audit"><summary>SCIENTIFIC AUDIT</summary>${model.reasonText ? `<p>${escapeHtml(model.reasonText)}</p>` : ""}${meta ? `<small>${escapeHtml(meta)}</small>` : ""}</details>`;
+  return `<details class="adjustment-audit"><summary>${t("SCIENTIFIC AUDIT")}</summary>${model.reasonText ? `<p>${escapeHtml(model.reasonText)}</p>` : ""}${meta ? `<small>${escapeHtml(meta)}</small>` : ""}</details>`;
 }
 function card(item) {
   const model = explainProgramAdjustment(item);

@@ -1,3 +1,4 @@
+import { translate as t, getLanguage, exerciseLabel, labelCount } from "./lib/i18n.mjs";
 import "./next-session-insight-ui.js";
 import { garminFitProjectionReadiness } from "./lib/garmin-workout-projection.mjs";
 import { garminReadinessUiModel } from "./lib/garmin-readiness-ui.mjs";
@@ -14,8 +15,8 @@ function applyReadiness() {
   const workout=storedWorkout();if(!workout?.exercises?.length)return;
   const readiness=garminFitProjectionReadiness(workout),model=garminReadinessUiModel(readiness,{programSession:Boolean(workout.programSessionId)});
   node.className=`validation-state garmin-readiness-state ${model.tone}`;
-  node.innerHTML=`<span class="garmin-readiness-icon">${escapeHtml(model.icon)}</span><span class="garmin-readiness-copy"><b>${escapeHtml(model.baseLabel)}</b><small>${escapeHtml(model.garminLabel)}</small></span>`;
-  node.title=model.explanation;node.dataset.garminReason=model.reasonCode;node.dataset.garminPublishReady=model.publishReady?"true":"false";
+  node.innerHTML=`<span class="garmin-readiness-icon">${escapeHtml(model.icon)}</span><span class="garmin-readiness-copy"><b>${escapeHtml(t(model.baseLabel))}</b><small>${escapeHtml(t(model.garminLabel))}</small></span>`;
+  node.title=t(model.explanation);node.dataset.garminReason=model.reasonCode;node.dataset.garminPublishReady=model.publishReady?"true":"false";
   publishButton.dataset.garminReason=model.reasonCode;publishButton.dataset.garminPublishReady=model.publishReady?"true":"false";
   if(model.publishReady)publishButton.title="Exact targets pass the strict Garmin projection contract. Official sync is shown only when an authorized provider is connected.";
   else if(model.reasonCode==="GARMIN_RANGE_DEVICE_VERIFICATION_REQUIRED")publishButton.title="Official Garmin publishing remains blocked until the range-target OPEN representation is verified on compatible hardware.";

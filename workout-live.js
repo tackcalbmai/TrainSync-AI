@@ -1,4 +1,4 @@
-import { translate as t } from "./lib/i18n.mjs";
+import { translate as t, getLanguage, exerciseLabel, labelCount } from "./lib/i18n.mjs";
 import {
   completeWorkoutSession,
   createCompletionId,
@@ -129,16 +129,16 @@ function renderQueue() {
   const current = currentLiveSet(state);
   $("#exerciseQueue").innerHTML = [...groups.values()].map((items) => {
     const first = items[0];
-    return `<section class="queue-group"><div class="queue-group-head"><strong>${escapeHtml(first.exerciseName)}</strong><span>${items.filter((x) => x.status === "completed").length}/${items.length}</span></div><div class="queue-set-row">${items.map((item) => `<span class="queue-set ${escapeHtml(item.status)}${current?.id === item.id ? " current" : ""}" title="Set ${item.setNumber}">${item.setNumber}</span>`).join("")}</div></section>`;
+    return `<section class="queue-group"><div class="queue-group-head"><strong>${escapeHtml(exerciseLabel(first.exerciseKey,first.exerciseName))}</strong><span>${items.filter((x) => x.status === "completed").length}/${items.length}</span></div><div class="queue-set-row">${items.map((item) => `<span class="queue-set ${escapeHtml(item.status)}${current?.id === item.id ? " current" : ""}" title="Set ${item.setNumber}">${item.setNumber}</span>`).join("")}</div></section>`;
   }).join("");
 }
 
 function renderCurrent() {
   const progress = liveWorkoutProgress(state);
-  $("#liveWorkoutTitle").textContent = state.workout.title;
-  $("#liveWorkoutMeta").textContent = `${state.workout.exercises?.length || 0} exercises · ${state.workout.estimatedDurationMinutes || "—"} min planned`;
+  $("#liveWorkoutTitle").textContent = t(state.workout.title);
+  $("#liveWorkoutMeta").textContent = `${labelCount(state.workout.exercises?.length || 0,"exercises")} · ${state.workout.estimatedDurationMinutes || "—"} ${t("MIN")}`;
   $("#liveProgressBar").style.width = `${progress.percent}%`;
-  $("#liveProgressText").textContent = `${progress.handled} / ${progress.total} SETS`;
+  $("#liveProgressText").textContent = `${progress.handled} / ${labelCount(progress.total,"sets")}`;
   $("#liveSkippedText").textContent = progress.skipped ? `${progress.skipped} SKIPPED` : "";
   $("#queueCount").textContent = `${progress.pending} LEFT`;
   renderQueue();
@@ -151,10 +151,10 @@ function renderCurrent() {
   }
   $("#currentSetCard").classList.remove("session-handled");
   const exerciseSets = state.queue.filter((entry) => entry.exerciseOrder === item.exerciseOrder);
-  $("#exercisePosition").textContent = `EXERCISE ${item.exerciseOrder} / ${state.workout.exercises.length}`;
-  $("#setPosition").textContent = `SET ${item.setNumber} / ${exerciseSets.length}`;
-  $("#exerciseGroup").textContent = (item.group || "strength").toUpperCase();
-  $("#exerciseName").textContent = item.exerciseName;
+  $("#exercisePosition").textContent = `${t("EXERCISES")} ${item.exerciseOrder} / ${state.workout.exercises.length}`;
+  $("#setPosition").textContent = `${t("SET")} ${item.setNumber} / ${exerciseSets.length}`;
+  $("#exerciseGroup").textContent = String(item.group || "strength").split(" + ").map(x=>t(x)).join(" · ");
+  $("#exerciseName").textContent = exerciseLabel(item.exerciseKey,item.exerciseName);
   $("#targetPrescription").textContent = `${targetLabel(item)}${item.targetWeightKg != null ? ` @ ${Number(displayWeight(item.targetWeightKg).toFixed(1))} ${unitLabel()}` : ""}`;
   $("#targetRest").textContent = item.restSec ? fmtTime(item.restSec) : "—";
   $("#targetRir").textContent = item.targetRir == null ? "—" : `RIR ${item.targetRir}`;
@@ -194,7 +194,7 @@ function showRestIfNeeded() {
   const overlay = $("#restOverlay");
   if (remaining <= 0 || !state.restEndsAt) { overlay.hidden = true; return; }
   const next = currentLiveSet(state);
-  $("#restNextSet").textContent = next ? `Next: ${next.exerciseName} · set ${next.setNumber}` : "Session work complete.";
+  $("#restNextSet").textContent = next ? `${t("NEXT SESSION")}: ${exerciseLabel(next.exerciseKey,next.exerciseName)} · ${t("SET")} ${next.setNumber}` : "Session work complete.";
   overlay.hidden = false;
 }
 
@@ -224,7 +224,7 @@ function openEditPrevious() {
   if (index < 0) return;
   editingQueueIndex = index;
   const item = state.queue[index];
-  $("#editTitle").textContent = `${item.exerciseName} · set ${item.setNumber}`;
+  $("#editTitle").textContent = `${exerciseLabel(item.exerciseKey,item.exerciseName)} · ${t("SET")} ${item.setNumber}`;
   $("#editMetricLabel").childNodes[0].nodeValue = item.metricType === "duration_seconds" ? "SECONDS " : "REPS ";
   $("#editMetric").value = item.metricType === "duration_seconds" ? item.actual?.durationSeconds ?? "" : item.actual?.reps ?? "";
   $("#editWeight").value = inputWeightFromKg(item.actual?.weightKg);
@@ -239,7 +239,7 @@ function openFinish() {
   const progress = liveWorkoutProgress(state);
   if (!progress.completed) return showToast("Complete at least one set before finishing.");
   const remaining = progress.pending;
-  $("#finishTitle").textContent = remaining ? "Finish early?" : "Workout complete";
+  $("#finishTitle").textContent = t(remaining ? "Finish early?" : "Workout complete");
   $("#finishSummary").textContent = remaining
     ? `${progress.completed} sets completed, ${progress.skipped} skipped, ${remaining} still unperformed. Missing planned work will remain missing; TrainSync will not pretend it was completed.`
     : `${progress.completed} sets completed${progress.skipped ? `, ${progress.skipped} skipped` : ""}. Save the actual session and update the program from real performance.`;
@@ -285,7 +285,7 @@ async function saveFinishedWorkout() {
     state.uploadState = "pending";
     saveState(state);
     $("#finishNetworkHint").textContent = `Not uploaded yet: ${error.message}. Your completed sets remain saved on this device. Press RETRY SAVE when the connection is available.`;
-    button.textContent = "RETRY SAVE →";
+    button.textContent = t("RETRY SAVE →");
     showToast("Session is safe on this device, but cloud save did not finish.");
   } finally {
     button.disabled = false;

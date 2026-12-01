@@ -1,4 +1,4 @@
-import { translate as t } from "./lib/i18n.mjs";
+import { translate as t, getLanguage, exerciseLabel, labelCount } from "./lib/i18n.mjs";
 import { currentUser, getSession, refreshSession } from "./lib/supabase-client.js";
 import { signInRedirectUrl } from "./lib/auth-redirect.mjs";
 
@@ -49,7 +49,7 @@ function formatDate(value) {
   if (!value) return "Unknown time";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Unknown time";
-  return new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(date);
+  return new Intl.DateTimeFormat(getLanguage(), { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
 function renderImports(imports = []) {
@@ -72,7 +72,7 @@ function renderImports(imports = []) {
 function setStrongState(selector, text, ready = false) {
   const element = $(selector);
   if (!element) return;
-  element.textContent = text;
+  element.textContent = t(text);
   element.classList.toggle("ready", Boolean(ready));
 }
 
@@ -92,13 +92,13 @@ function renderProviderSummary(activity = {}, training = {}) {
   const pill = $("#providerState");
 
   if (bothOfficial) {
-    pill.textContent = "GARMIN CONNECTED";
+    pill.textContent = t("GARMIN CONNECTED");
     pill.className = "state-pill";
   } else if (anyOfficial) {
-    pill.textContent = "PARTIAL OFFICIAL CONNECTION";
+    pill.textContent = t("PARTIAL OFFICIAL CONNECTION");
     pill.className = "state-pill waiting";
   } else {
-    pill.textContent = "WAITING FOR GARMIN ACCESS";
+    pill.textContent = t("WAITING FOR GARMIN ACCESS");
     pill.className = "state-pill waiting";
   }
 
@@ -109,13 +109,13 @@ function renderProviderSummary(activity = {}, training = {}) {
 
   const note = $("#providerNote");
   if (training.mode === "mock") {
-    note.textContent = "Training publishing is running through the explicit mock provider: no Garmin account is modified. Activity API automatic delivery is also not connected. TrainSync never uses unofficial Garmin login APIs.";
+    note.textContent = t("Training publishing is running through the explicit mock provider: no Garmin account is modified. Activity API automatic delivery is also not connected. TrainSync never uses unofficial Garmin login APIs.");
   } else if (trainingConnected && activityConnected) {
     note.textContent = "Official Garmin Training and Activity providers are connected for this account. FIT projection and ingestion remain the deterministic boundaries around external Garmin data.";
   } else if (training.mode === "official" && training.transportConfigured) {
     note.textContent = "The official Training API transport is configured, but this user is not fully authorized yet. TrainSync will not fall back to mock or claim a publish succeeded.";
   } else {
-    note.textContent = "Official Garmin cloud access is not connected yet. FIT projection and FIT activity ingestion are ready, and TrainSync will not use unofficial Garmin login APIs.";
+    note.textContent = t("Official Garmin cloud access is not connected yet. FIT projection and FIT activity ingestion are ready, and TrainSync will not use unofficial Garmin login APIs.");
   }
 }
 
@@ -148,12 +148,12 @@ function selectFile(file) {
   const extension = file.name.toLowerCase().split(".").pop();
   if (extension !== "fit") {
     $("#fitFile").value = "";
-    $("#fitFileName").textContent = "Choose a .fit file";
+    $("#fitFileName").textContent = t("Choose a .fit file");
     return showToast("TrainSync currently accepts extracted .fit files only.");
   }
   if (file.size > 3 * 1024 * 1024) {
     $("#fitFile").value = "";
-    $("#fitFileName").textContent = "Choose a smaller .fit file";
+    $("#fitFileName").textContent = t("Choose a smaller .fit file");
     return showToast("FIT file is larger than 3 MB.");
   }
   selectedFile = file;

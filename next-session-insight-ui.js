@@ -1,3 +1,4 @@
+import { translate as t, getLanguage, exerciseLabel, labelCount } from "./lib/i18n.mjs";
 import { currentUser, getProfile, listSetResults } from "./lib/supabase-client.js";
 import { listProgramAdjustments } from "./lib/program-client.js";
 import { buildNextSessionInsight } from "./lib/next-session-insight.mjs";

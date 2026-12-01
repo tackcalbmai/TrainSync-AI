@@ -1,3 +1,4 @@
+import { translate as t, getLanguage, exerciseLabel, labelCount } from "./lib/i18n.mjs";
 import { acknowledgeAdaptationReview, listAdaptationRequests, listPrograms, resolveAdaptationInput } from "./lib/program-client.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -15,7 +16,7 @@ function titleCase(value) {
 }
 function showToast(message, success = false) {
   if (!toast) return;
-  toast.textContent = message;
+  toast.textContent = t(message);
   toast.className = `toast show${success ? " success" : ""}`;
   clearTimeout(showToast.timer);
   showToast.timer = setTimeout(() => { toast.className = "toast"; }, 4000);
@@ -77,7 +78,7 @@ list?.addEventListener("submit", async (event) => {
   const button = form.querySelector("button");
   const requestType = form.dataset.requestType || "load_options";
   button.disabled = true;
-  button.textContent = requestType === "review" ? "ACKNOWLEDGING…" : "CHECKING…";
+  button.textContent = t(requestType === "review" ? "ACKNOWLEDGING…" : "CHECKING…");
   try {
     if (requestType === "review") {
       await acknowledgeAdaptationReview(form.dataset.requestId);
@@ -106,7 +107,7 @@ list?.addEventListener("submit", async (event) => {
     showToast(error.message || (requestType === "review" ? "Could not acknowledge review." : "Could not save load options."));
   } finally {
     button.disabled = false;
-    button.textContent = requestType === "review" ? "ACKNOWLEDGE REVIEW" : "SAVE & APPLY";
+    button.textContent = t(requestType === "review" ? "ACKNOWLEDGE REVIEW" : "SAVE & APPLY");
   }
 });
 
