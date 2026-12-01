@@ -101,6 +101,17 @@ try{
           },lang,{width,height:852});
         }
       }
+      await run(browser,name+" localized privacy notice",async({page})=>{
+        await page.goto(origin+"/privacy");
+        await page.locator("#appLanguage").waitFor();
+        assert.equal((await page.locator("h1").innerText()).trim(),translate("Privacy policy","lv"));
+        await layout(page,"lv",false);
+        await page.locator("#appLanguage").selectOption("ru");
+        await page.waitForFunction(()=>document.documentElement.lang==="ru");
+        assert.equal((await page.locator("h1").innerText()).trim(),translate("Privacy policy","ru"));
+        assert.equal(await page.locator("a[href^=mailto]").count(),1);
+        await layout(page,"ru",false);
+      },"lv",{width:320,height:852},false);
       await run(browser,name+" language switching and password recovery",async({page,stats})=>{
         await page.goto(origin+"/");
         await page.locator("#appLanguage").selectOption("lv");

@@ -51,3 +51,17 @@ test("all programming validation codes have localized explanations",()=>{
   assert.ok(codes.length>20);
   for(const code of codes)for(const lang of ["ru","lv"])assert.notEqual(translate(code,lang),code);
 });
+
+test("privacy policy retains original links, effective date and complete translations",()=>{
+  const html=read("privacy.html").replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,"");
+  const invariant=new Set(["TrainSync AI","trainsyncai.support@gmail.com","Vercel","Supabase","OpenAI","dvi.gov.lv"]);
+  for(const [,raw] of html.matchAll(/>([^<>]+)</g)){
+    const phrase=raw.trim();
+    if(!/[a-zA-Z]{2}/.test(phrase)||invariant.has(phrase))continue;
+    for(const lang of ["ru","lv"])assert.ok(MESSAGES[phrase]?.[lang]?.trim(),phrase+" "+lang);
+  }
+  assert.match(html,/Effective · 30 November 2026/);
+  assert.match(html,/mailto:trainsyncai.support@gmail.com/);
+  assert.match(html,/https:\/\/www.dvi.gov.lv\/en/);
+  assert.match(read("privacy.html"),/src="\/lib\/i18n.mjs"/);
+});
