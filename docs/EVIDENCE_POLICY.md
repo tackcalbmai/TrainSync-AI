@@ -30,6 +30,7 @@ The sources below were checked against bibliographic records and available abstr
 - Unknown numeric weights are removed. A retained positive weight must correspond to a recent comparable logged set of the exact exercise, sufficient reps and reported effort; the latest exposure must not contradict it. A 30-day observation window and no automatic new load in the draft generator are conservative product policies, not research-derived biological cutoffs. Manual weight entry and the existing adaptation engine remain distinct.
 - Multi-week program generation uses the same evidence prompt and existing validation/self-repair, with independent equipment-key checks.
 - No AI-created references or invented training history are accepted as source records.
+- Internal adaptation decision scores are heuristic, not calibrated statistical probabilities; the UI no longer presents them as confidence percentages.
 
 ## Remaining verification
 
