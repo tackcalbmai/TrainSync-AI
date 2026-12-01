@@ -85,7 +85,7 @@ async function load() {
     const summary = summarizeProgress(sessions, sets);
 
     $("#progressVolume").textContent = displayWeight(summary.volume30Kg, { compact: true });
-    $("#progressVolumeUnit").textContent = `${units === "imperial" ? "lb" : "kg"} moved`;
+    $("#progressVolumeUnit").textContent = t(units === "imperial" ? "lb moved" : "kg moved");
     $("#progressSessions").textContent = summary.sessions30;
     $("#progressPrs").textContent = summary.recentPrCount;
     const trend = summary.trendPct;

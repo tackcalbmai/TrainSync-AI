@@ -141,22 +141,22 @@ function renderValidation() {
   if (!currentValidation) { box.textContent = ""; box.className = "validation-banner"; return; }
   if (!currentValidation.valid) {
     box.className = "validation-banner warn";
-    box.textContent = `${currentValidation.errors.length} validation error(s). This program must be rebuilt before activation.`;
+    box.textContent = `${t("Validation errors")}: ${currentValidation.errors.length}. ${t("This program must be rebuilt before activation.")}`;
     return;
   }
   const blocking = blockingWarnings();
   if (blocking.length) {
     box.className = "validation-banner warn";
-    box.textContent = `REBUILD REQUIRED · ${[...new Set(blocking.map((item) => item.code.replaceAll("_", " ")))].slice(0, 3).join(" · ")}`;
+    box.textContent = `${t("REBUILD REQUIRED")} · ${[...new Set(blocking.map((item) => t(item.code)))].slice(0, 3).join(" · ")}`;
     return;
   }
   const unique = [...new Map((currentValidation.warnings || []).map((item) => [item.code, item])).values()];
   if (!unique.length) {
     box.className = "validation-banner good";
-    box.textContent = "✓ STRUCTURE VALID · deterministic dose, rest, effort and priority checks passed";
+    box.textContent = t("✓ STRUCTURE VALID · deterministic dose, rest, effort and priority checks passed");
   } else {
     box.className = "validation-banner warn";
-    box.textContent = `VALID WITH ${unique.length} NON-BLOCKING WARNING${unique.length === 1 ? "" : "S"} · ${unique.slice(0, 3).map((x) => x.code.replaceAll("_", " ")).join(" · ")}`;
+    box.textContent = `${t("Non-blocking warnings")}: ${unique.length} · ${unique.slice(0, 3).map(x=>t(x.code)).join(" · ")}`;
   }
 }
 function renderDose() {
@@ -196,7 +196,7 @@ function prescription(exercise) {
 function renderWeek() {
   const duration = Number(currentProgram?.duration_weeks || currentProgram?.durationWeeks || 1);
   weekIndex = Math.max(1, Math.min(duration, weekIndex));
-  $("#weekTitle").textContent = `${t("WEEKS")} ${weekIndex}`;
+  $("#weekTitle").textContent = `${t("Week")} ${weekIndex}`;
   $("#weekCounter").textContent = `${weekIndex} / ${duration}`;
   $("#prevWeek").disabled = weekIndex <= 1;
   $("#nextWeek").disabled = weekIndex >= duration;
@@ -210,10 +210,10 @@ function renderWeek() {
     const payload = session.payload || {};
     const exercises = payload.exercises || [];
     const date = session.scheduled_date ?? session.scheduledDate;
-    const dateLabel = date ? new Intl.DateTimeFormat(getLanguage(), { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`)) : `DAY ${session.day_index ?? session.dayIndex}`;
-    return `<section class="program-session"><div class="program-session-head"><div><strong>${escapeHtml(t(session.title))}</strong><small>${escapeHtml(payload.focus || "")}</small></div><div class="session-meta"><b>${escapeHtml(dateLabel.toUpperCase())}</b><small>${escapeHtml(payload.estimatedDurationMinutes || currentProgram.default_session_minutes || "—")} MIN · ${escapeHtml(t(String(session.status || "planned").toUpperCase()))}</small></div></div>${exercises.map((exercise, index) => {
+    const dateLabel = date ? new Intl.DateTimeFormat(getLanguage(), { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`)) : `${t("DAY")} ${session.day_index ?? session.dayIndex}`;
+    return `<section class="program-session"><div class="program-session-head"><div><strong>${escapeHtml(t(session.title))}</strong><small>${escapeHtml(t(payload.focus || ""))}</small></div><div class="session-meta"><b>${escapeHtml(dateLabel.toUpperCase())}</b><small>${escapeHtml(payload.estimatedDurationMinutes || currentProgram.default_session_minutes || "—")} ${t("MIN")} · ${escapeHtml(t(String(session.status || "planned").toUpperCase()))}</small></div></div>${exercises.map((exercise, index) => {
       const rx = prescription(exercise);
-      return `<div class="program-exercise"><span>${String(index + 1).padStart(2,"0")}</span><div><strong>${escapeHtml(exerciseLabel(exercise.exerciseKey,exercise.name))}${exercise.supersetGroup ? `<small class="superset-tag">PAIR ${escapeHtml(exercise.supersetGroup)}</small>` : ""}</strong><small>${escapeHtml(t(String(exercise.role||"").replaceAll("_"," ")))} · ${escapeHtml((exercise.primaryMuscles || []).map(x=>t(x)).join(", "))}</small></div><div class="exercise-prescription"><b>${rx.count} × ${escapeHtml(rx.target)}</b><small>${Math.round(rx.rest / 60)}:${String(rx.rest % 60).padStart(2,"0")} REST</small></div><div class="exercise-rir"><b>${escapeHtml(rx.rir)}</b><small>${t(rx.metric === "duration_seconds" ? "TIMED" : "RIR")}</small></div></div>`;
+      return `<div class="program-exercise"><span>${String(index + 1).padStart(2,"0")}</span><div><strong>${escapeHtml(exerciseLabel(exercise.exerciseKey,exercise.name))}${exercise.supersetGroup ? `<small class="superset-tag">${t("PAIR")} ${escapeHtml(exercise.supersetGroup)}</small>` : ""}</strong><small>${escapeHtml(t(String(exercise.role||"").replaceAll("_"," ")))} · ${escapeHtml((exercise.primaryMuscles || []).map(x=>t(x)).join(", "))}</small></div><div class="exercise-prescription"><b>${rx.count} × ${escapeHtml(rx.target)}</b><small>${Math.round(rx.rest / 60)}:${String(rx.rest % 60).padStart(2,"0")} ${t("REST")}</small></div><div class="exercise-rir"><b>${escapeHtml(rx.rir)}</b><small>${t(rx.metric === "duration_seconds" ? "TIMED" : "RIR")}</small></div></div>`;
     }).join("")}</section>`;
   }).join("");
   renderDose();
@@ -223,10 +223,10 @@ function renderProgram() {
   $("#programWorkspace").hidden = false;
   const settings = currentProgram.settings || {};
   $("#programTitle").textContent = t(currentProgram.title);
-  $("#programSummary").textContent = settings.summary || currentProgram.summary || "Adaptive evidence-constrained training program.";
+  $("#programSummary").textContent = t(settings.summary || currentProgram.summary || "Adaptive evidence-constrained training program.");
   $("#metricWeeks").textContent = currentProgram.duration_weeks ?? currentProgram.durationWeeks;
   $("#metricDays").textContent = currentProgram.days_per_week ?? currentProgram.daysPerWeek;
-  $("#metricStrategy").textContent = titleCase(currentProgram.progression_strategy ?? currentProgram.progressionStrategy).replace("Progression", "");
+  $("#metricStrategy").textContent = t(String(currentProgram.progression_strategy ?? currentProgram.progressionStrategy ?? "").replaceAll("_"," "));
   $("#metricEvidence").textContent = currentProgram.evidence_version ?? currentProgram.evidenceVersion ?? "2026.08";
   const status = currentProgram.status || "draft";
   $("#programStatus").textContent = t(status.toUpperCase());
@@ -263,7 +263,7 @@ $("#programForm").addEventListener("submit", async (event) => {
   saveProgramInputs();
   const button = $("#buildProgram");
   button.disabled = true;
-  button.innerHTML = "PROGRAMMING…";
+  button.textContent = t("PROGRAMMING…");
   $("#builderState").textContent = t("ANALYZING");
   try {
     const result = await apiGenerate({
@@ -302,7 +302,7 @@ $("#programForm").addEventListener("submit", async (event) => {
     console.error(error.data || error);
   } finally {
     button.disabled = false;
-    button.innerHTML = "BUILD PROGRAM <b>↗</b>";
+    button.innerHTML = `${t("BUILD PROGRAM")} <b>↗</b>`;
   }
 });
 

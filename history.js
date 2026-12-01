@@ -50,7 +50,7 @@ function renderBestLifts(summary) {
     const value = row.bestE1rmKg || row.bestWeightKg;
     const text = value ? displayWeight(value) : `${row.bestDurationSeconds}s`;
     const label = row.bestE1rmKg ? "e1RM" : row.bestWeightKg ? "BEST LOAD" : "BEST HOLD";
-    return `<div class="pr-row"><div><strong>${escapeHtml(exerciseLabel(row.key,row.name))}</strong><small>${labelCount(row.sets,"sets")}</small></div><div class="pr-value">${escapeHtml(text)}<small>${label}</small></div></div>`;
+    return `<div class="pr-row"><div><strong>${escapeHtml(exerciseLabel(row.key,row.name))}</strong><small>${labelCount(row.sets,"sets")}</small></div><div class="pr-value">${escapeHtml(text)}<small>${t(label)}</small></div></div>`;
   }).join("");
 }
 
@@ -62,7 +62,7 @@ async function load() {
     const summary = summarizeProgress(sessions, sets);
     $("#sessions30").textContent = summary.sessions30;
     $("#volume30").textContent = displayWeight(summary.volume30Kg, { volume: true }).replace(/\s(?:kg|lb)$/i, "");
-    $("#volumeUnit").textContent = `${units === "imperial" ? "lb" : "kg"} moved`;
+    $("#volumeUnit").textContent = t(units === "imperial" ? "lb moved" : "kg moved");
     $("#sets30").textContent = summary.workSets30;
     $("#time30").textContent = durationLabel(summary.duration30Seconds);
     $("#historyState").textContent = t(summary.hasData ? "LIVE DATA" : "READY TO LOG");
