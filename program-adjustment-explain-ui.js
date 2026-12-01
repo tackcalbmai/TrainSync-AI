@@ -34,7 +34,7 @@ function auditDetails(model) {
 }
 function card(item) {
   const model = explainProgramAdjustment(item);
-  const confidence = model.confidencePct == null ? "CONFIDENCE NOT SCORED" : `${model.confidencePct}% DECISION CONFIDENCE`;
+  const confidence = model.confidencePct == null ? "NOT SCORED" : "RULE-BASED SCORE · NOT A PROBABILITY";
   const meta = [confidence, `${model.evidenceLevel.toUpperCase()} EVIDENCE`, dateLabel(model.createdAt)].filter(Boolean).join(" · ");
   return `<article class="adjustment adjustment-explained">
     <div class="adjustment-head"><strong>${escapeHtml(model.title)}</strong><span>WHY THIS CHANGED</span></div>

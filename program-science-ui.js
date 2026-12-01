@@ -28,8 +28,8 @@ function sourceList(claimIds = []) {
   return [...ids].map((id) => ({ id, ...ALL_SOURCES[id] })).filter((item) => item.title);
 }
 function confidenceLabel(value) {
-  const number = Number(value);
-  return Number.isFinite(number) ? `${Math.round(number * 100)}% DECISION CONFIDENCE` : "CONFIDENCE NOT SCORED";
+  if (value == null || !Number.isFinite(Number(value))) return "NOT SCORED";
+  return "RULE-BASED SCORE · NOT A PROBABILITY";
 }
 function traceMarkup(item) {
   const claimIds = Array.isArray(item.evidence_claim_ids) ? item.evidence_claim_ids : [];
