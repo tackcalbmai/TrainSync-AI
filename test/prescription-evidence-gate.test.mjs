@@ -47,3 +47,13 @@ test("scientific confidence remains consistent with practical heuristics",()=>{
   assert.equal(RULE_EVIDENCE_BINDINGS.highEffortCompoundRir.kind,"evidence_informed_heuristic");
   assert.match(evidencePrompt().join(" "),/Do not invent study citations/);
 });
+
+test("failure warning counts the actual number of prescribed zero-RIR sets",()=>{
+  const a=draft(null);a.intensity="heavy";
+  const set=a.exercises[0].sets[0];
+  a.exercises[0].sets=[{...set,targetRir:0},{...set,targetRir:2},{...set,targetRir:2}];
+  assert.equal(auditGeneratedPrescription(a,{now}).errors.some(x=>x.code==="REPEATED_COMPOUND_FAILURE"),false);
+  a.exercises[0].sets[1].targetRir=0;
+  const result=auditGeneratedPrescription(a,{now});
+  assert.equal(result.errors.filter(x=>x.code==="REPEATED_COMPOUND_FAILURE").length,1);
+});
