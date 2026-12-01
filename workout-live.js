@@ -1,5 +1,5 @@
 import { formatLastExposure, latestExerciseExposure } from "./lib/next-session-insight.mjs";
-import { translate as t, getLanguage, exerciseLabel, labelCount } from "./lib/i18n.mjs";
+import { workoutTitle, translate as t, getLanguage, exerciseLabel, labelCount } from "./lib/i18n.mjs";
 import {
   completeWorkoutSession,
   createCompletionId,
@@ -125,7 +125,7 @@ function renderQueue() {
 
 function renderCurrent() {
   const progress = liveWorkoutProgress(state);
-  $("#liveWorkoutTitle").textContent = t(state.workout.title);
+  $("#liveWorkoutTitle").textContent = workoutTitle(state.workout.title);
   $("#liveWorkoutMeta").textContent = `${labelCount(state.workout.exercises?.length || 0,"exercises")} · ${state.workout.estimatedDurationMinutes || "—"} ${t("MIN")}`;
   $("#liveProgressBar").style.width = `${progress.percent}%`;
   $("#liveProgressText").textContent = `${progress.handled} / ${labelCount(progress.total,"sets")}`;
@@ -203,8 +203,8 @@ function updateClocks() {
     if (restAlertedFor !== source) {
       restAlertedFor = source;
       if (navigator.vibrate) navigator.vibrate([180,90,180]);
-      document.title = "REST DONE · TrainSync AI";
-      setTimeout(() => { document.title = "Workout · TrainSync AI"; }, 2500);
+      document.title = t("REST DONE · TrainSync AI");
+      setTimeout(() => { document.title = t("Workout · TrainSync AI"); }, 2500);
     }
   }
 }

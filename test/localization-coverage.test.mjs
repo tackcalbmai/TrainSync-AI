@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CLAIMS } from "../lib/scientific-framework.mjs";
 import { ADAPTATION_CLAIMS } from "../lib/adaptation-evidence.mjs";
-import { translate } from "../lib/i18n.mjs";
+import { translate, workoutTitle } from "../lib/i18n.mjs";
 import { MESSAGES } from "../lib/i18n-messages.mjs";
 import { summarizePrescriptionChange } from "../lib/adaptation-explanation.mjs";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
@@ -35,4 +35,19 @@ test("Garmin connectivity explanations do not advertise direct Bluetooth pairing
   assert.match(html,/Automatic workout delivery and activity import require official Garmin Connect API access/);
   assert.match(html,/The web app cannot use Bluetooth in iPhone Safari/);
   assert.doesNotMatch(read("integrations.js"),/Math\.round\(\(match\.best\.score/);
+});
+
+test("registered workout titles switch in all directions without rewriting custom titles",()=>{
+  for(const name of ["Upper Body A","Lower Body B","Full Body","Push Strength","Strength program"]){
+    for(const source of ["en","ru","lv"])for(const target of ["en","ru","lv"]){
+      assert.equal(workoutTitle(translate(name,source),target),translate(name,target));
+    }
+  }
+  assert.equal(workoutTitle("Моя тренировка 42","lv"),"Моя тренировка 42");
+});
+test("all programming validation codes have localized explanations",()=>{
+  const source=read("lib/programming-engine.mjs");
+  const codes=[...source.matchAll(/pushFinding\([^,]+,\s*"[^"]+",\s*"([^"]+)"/g)].map(m=>m[1]);
+  assert.ok(codes.length>20);
+  for(const code of codes)for(const lang of ["ru","lv"])assert.notEqual(translate(code,lang),code);
 });

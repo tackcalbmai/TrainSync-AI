@@ -93,10 +93,10 @@ try{
               await page.locator("#appLanguage").waitFor();
               assert.equal(new URL(page.url()).pathname,path);
               assert.equal(await page.locator("#appLanguage").inputValue(),lang);
-              if(path==="/")await page.locator("#exerciseList .exercise-item").first().waitFor();
+              if(path==="/"){await page.locator("#exerciseList .exercise-item").first().waitFor(); assert.equal((await page.locator("#workoutTitle").innerText()).trim(),translate(workout.title,lang));}
               if(path==="/profile")await page.waitForFunction(()=>!document.querySelector("#profileSave").disabled);
               await layout(page,lang);
-              if(path==="/integrations"){await page.locator("#providerState").filter({hasText:translate("WAITING FOR GARMIN ACCESS",lang)}).waitFor();assert.equal(await page.locator("#importList").innerText(),translate("No Garmin activity imports yet.",lang));}
+              if(path==="/integrations"){await page.locator("#providerState").filter({hasText:translate("WAITING FOR GARMIN ACCESS",lang)}).waitFor();assert.equal((await page.locator("#importList").innerText()).trim(),translate("No Garmin activity imports yet.",lang));}
             }
           },lang,{width,height:852});
         }

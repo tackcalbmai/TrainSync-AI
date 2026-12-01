@@ -1,4 +1,4 @@
-import { translate as t, getLanguage, exerciseLabel, labelCount } from "./lib/i18n.mjs";
+import { workoutTitle, translate as t, getLanguage, exerciseLabel, labelCount } from "./lib/i18n.mjs";
 import { currentUser, getSession, refreshSession } from "./lib/supabase-client.js";
 import { signInRedirectUrl } from "./lib/auth-redirect.mjs";
 
@@ -60,10 +60,10 @@ function renderImports(imports = []) {
   }
   list.innerHTML = imports.map((item) => {
     const match = item?.metadata?.match;
-    const matched = match?.matched && match?.best?.title ? ` · ${t("Matched workout")}: ${t(match.best.title)}` : "";
+    const matched = match?.matched && match?.best?.title ? ` · ${t("Matched workout")}: ${workoutTitle(match.best.title)}` : "";
     const title = item?.metadata?.title || item?.metadata?.summary?.title || t("Garmin activity");
     return `<div class="import-row">
-      <div><strong>${escapeHtml(t(title))}</strong><small>${escapeHtml(formatDate(item.completed_at || item.started_at || item.created_at))}${escapeHtml(matched)}</small></div>
+      <div><strong>${escapeHtml(workoutTitle(title))}</strong><small>${escapeHtml(formatDate(item.completed_at || item.started_at || item.created_at))}${escapeHtml(matched)}</small></div>
       <span class="status ${escapeHtml(item.status)}">${escapeHtml(t(String(item.status || "unknown").toUpperCase()))}</span>
     </div>`;
   }).join("");
@@ -180,9 +180,9 @@ async function importFit() {
     const match = result.match;
     let message = result.duplicate ? t("This Garmin activity was already imported.") : `${t("Imported working sets")}: ${new Intl.NumberFormat(getLanguage()).format(result.activity?.summary?.totalSets || 0)}.`;
     if (match?.matched && match.best?.title) {
-      message += ` <strong>${t("Matched workout")}: ${escapeHtml(t(match.best.title))}</strong>.`;
+      message += ` <strong>${t("Matched workout")}: ${escapeHtml(workoutTitle(match.best.title))}</strong>.`;
     } else if (match?.best?.title) {
-      message += ` ${t("Possible match (not linked)")}: ${escapeHtml(t(match.best.title))}.`;
+      message += ` ${t("Possible match (not linked)")}: ${escapeHtml(workoutTitle(match.best.title))}.`;
     } else {
       message += ` ${t("No planned workout was auto-linked.")}`;
     }

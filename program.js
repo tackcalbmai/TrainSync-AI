@@ -1,4 +1,4 @@
-import { translate as t, getLanguage, exerciseLabel, labelCount } from "./lib/i18n.mjs";
+import { workoutTitle, translate as t, getLanguage, exerciseLabel, labelCount } from "./lib/i18n.mjs";
 import { currentUser, getProfile, getSession } from "./lib/supabase-client.js";
 import {
   activateProgram,
@@ -173,10 +173,10 @@ function renderDose() {
 function renderAdjustments() {
   $("#adjustmentCount").textContent = labelCount(currentAdjustments.length,"changes");
   if (!currentAdjustments.length) {
-    $("#adjustmentList").innerHTML = '<div class="empty-program">No adaptations yet. The program changes after real performance data, not because a calendar page turned.</div>';
+    $("#adjustmentList").innerHTML = `<div class="empty-program">${t("No adaptations yet. The program changes after real performance data, not because a calendar page turned.")}</div>`;
     return;
   }
-  $("#adjustmentList").innerHTML = currentAdjustments.slice(0, 8).map((item) => `<div class="adjustment"><strong>${escapeHtml(titleCase(item.adjustment_type))}</strong><p>${escapeHtml(item.reason_text)}</p><small>${escapeHtml(item.evidence_level)} evidence · ${new Date(item.created_at).toLocaleDateString()}</small></div>`).join("");
+  $("#adjustmentList").innerHTML = currentAdjustments.slice(0, 8).map((item) => `<div class="adjustment"><strong>${escapeHtml(titleCase(item.adjustment_type))}</strong><p>${escapeHtml(t(item.reason_text))}</p><small>${escapeHtml(t(String(item.evidence_level || "unknown").toUpperCase()+" EVIDENCE"))} · ${new Date(item.created_at).toLocaleDateString(getLanguage())}</small></div>`).join("");
 }
 function prescription(exercise) {
   const first = exercise?.sets?.[0] || {};
@@ -211,7 +211,7 @@ function renderWeek() {
     const exercises = payload.exercises || [];
     const date = session.scheduled_date ?? session.scheduledDate;
     const dateLabel = date ? new Intl.DateTimeFormat(getLanguage(), { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`)) : `${t("DAY")} ${session.day_index ?? session.dayIndex}`;
-    return `<section class="program-session"><div class="program-session-head"><div><strong>${escapeHtml(t(session.title))}</strong><small>${escapeHtml(t(payload.focus || ""))}</small></div><div class="session-meta"><b>${escapeHtml(dateLabel.toUpperCase())}</b><small>${escapeHtml(payload.estimatedDurationMinutes || currentProgram.default_session_minutes || "—")} ${t("MIN")} · ${escapeHtml(t(String(session.status || "planned").toUpperCase()))}</small></div></div>${exercises.map((exercise, index) => {
+    return `<section class="program-session"><div class="program-session-head"><div><strong>${escapeHtml(workoutTitle(session.title))}</strong><small>${escapeHtml(t(payload.focus || ""))}</small></div><div class="session-meta"><b>${escapeHtml(dateLabel.toUpperCase())}</b><small>${escapeHtml(payload.estimatedDurationMinutes || currentProgram.default_session_minutes || "—")} ${t("MIN")} · ${escapeHtml(t(String(session.status || "planned").toUpperCase()))}</small></div></div>${exercises.map((exercise, index) => {
       const rx = prescription(exercise);
       return `<div class="program-exercise"><span>${String(index + 1).padStart(2,"0")}</span><div><strong>${escapeHtml(exerciseLabel(exercise.exerciseKey,exercise.name))}${exercise.supersetGroup ? `<small class="superset-tag">${t("PAIR")} ${escapeHtml(exercise.supersetGroup)}</small>` : ""}</strong><small>${escapeHtml(t(String(exercise.role||"").replaceAll("_"," ")))} · ${escapeHtml((exercise.primaryMuscles || []).map(x=>t(x)).join(", "))}</small></div><div class="exercise-prescription"><b>${rx.count} × ${escapeHtml(rx.target)}</b><small>${Math.round(rx.rest / 60)}:${String(rx.rest % 60).padStart(2,"0")} ${t("REST")}</small></div><div class="exercise-rir"><b>${escapeHtml(rx.rir)}</b><small>${t(rx.metric === "duration_seconds" ? "TIMED" : "RIR")}</small></div></div>`;
     }).join("")}</section>`;
@@ -222,7 +222,7 @@ function renderProgram() {
   if (!currentProgram) { $("#programWorkspace").hidden = true; return; }
   $("#programWorkspace").hidden = false;
   const settings = currentProgram.settings || {};
-  $("#programTitle").textContent = t(currentProgram.title);
+  $("#programTitle").textContent = workoutTitle(currentProgram.title);
   $("#programSummary").textContent = t(settings.summary || currentProgram.summary || "Adaptive evidence-constrained training program.");
   $("#metricWeeks").textContent = currentProgram.duration_weeks ?? currentProgram.durationWeeks;
   $("#metricDays").textContent = currentProgram.days_per_week ?? currentProgram.daysPerWeek;
