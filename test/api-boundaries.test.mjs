@@ -71,12 +71,12 @@ test("FIT UI and server leave room for base64 JSON under Vercel's 4.5 MB payload
   assert.doesNotMatch(endpoint, /res\.status\(500\)\.json\(\{[^}]*message:\s*error\.message/s);
 });
 
-test("FIT import commits the activity before best-effort program status updates", () => {
-  const endpoint = read("api/import-fit.js");
-  const commit = endpoint.indexOf('status: "imported", workout_session_id: session.id');
-  const workoutStatus = endpoint.indexOf("if (linkedWorkoutId)", commit);
-  const programStatus = endpoint.indexOf("if (matchedProgramSession)", commit);
-  assert.ok(commit > 0 && workoutStatus > commit && programStatus > commit);
-  assert.match(endpoint, /if \(!importCommitted\) \{\s*await cleanupSession/s);
-  assert.match(endpoint, /POST_IMPORT_UPDATE_FAILED/);
+test("FIT import uses one atomic RPC and no nontransactional fallback",()=>{
+  const endpoint=read("api/import-fit.js");
+  const rpc=endpoint.indexOf('rpc/commit_garmin_fit_v1');
+  assert.ok(rpc>0&&endpoint.indexOf('await runProgramAdaptation',rpc)>rpc);
+  assert.doesNotMatch(endpoint,/createSession\(|cleanupSession\(|markWorkoutCompleted\(|markProgramSessionCompleted\(/);
+  assert.match(endpoint,/IMPORT_RESULT_UNCONFIRMED/);
+  assert.match(endpoint,/FIT_TARGET_CHANGED/);
+  assert.match(endpoint,/!committed\.duplicate && metadata\.matchedProgramSessionId/);
 });
