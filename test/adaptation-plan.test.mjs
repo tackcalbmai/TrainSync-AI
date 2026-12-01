@@ -208,3 +208,24 @@ test("pure load progression surfaces one precise requirement when no next load i
   assert.equal(plan.requirements[0].exerciseKey, "barbell_bench_press");
   assert.equal(plan.requirements[0].reasonCode, "NO_HIGHER_LOAD_AVAILABLE");
 });
+
+test("missing actual resistance cannot become a progression or recovery signal",()=>{
+  for(const rows of [
+    resultRows("ws1","2026-09-02T18:00:00Z","barbell_bench_press",12,50,null),
+    resultRows("ws1","2026-09-02T18:00:00Z","kettlebell_floor_press",12,null,null),
+    resultRows("ws1","2026-09-02T18:00:00Z","barbell_bench_press",12,50,0),
+    resultRows("ws1","2026-09-02T18:00:00Z","barbell_bench_press",12,50,50).map((r,i)=>i===1?{...r,weight_kg:null}:r)
+  ])assert.equal(classifyResultExposure(rows).state,"insufficient_data");
+});
+test("standalone activity without prescribed targets is not a successful program exposure",()=>{
+  const rows=resultRows("ws1","2026-09-02T18:00:00Z","pull_up",12).map(row=>({...row,target_min_reps:null,target_max_reps:null}));
+  assert.equal(classifyResultExposure(rows).state,"insufficient_data");
+});
+test("mixed observed load does not define a uniform new working weight",()=>{
+  const exercise={exerciseKey:"barbell_bench_press",name:"Barbell Bench Press",role:"primary_strength",sets:[{metricType:"reps",minReps:8,maxReps:10,weightKg:null},{metricType:"reps",minReps:8,maxReps:10,weightKg:null}]};
+  const rows=["ws1","ws2"].flatMap((id,i)=>resultRows(id,"2026-09-0"+(i+1)+"T18:00:00Z","barbell_bench_press",12,null,50).slice(0,2).map((row,j)=>({...row,weight_kg:j?52.5:50})));
+  const plan=buildPostSessionAdaptationPlan({completedProgramSession:{id:"ps2",program_id:"p",scheduled_date:"2026-09-02",payload:{exercises:[exercise]}},completedWorkoutSession:{id:"ws2",program_session_id:"ps2",status:"completed"},setResults:rows,futureProgramSessions:[{id:"ps3",program_id:"p",scheduled_date:"2026-09-04",status:"planned",payload:{exercises:[exercise]}}],explicitAvailableLoadsByExercise:{barbell_bench_press:[50,52.5,55]}});
+  assert.equal(plan.proposals.length,1);
+  assert.equal(plan.proposals[0].applied,false);
+  assert.equal(plan.proposals[0].mutation.reasonCode,"CURRENT_LOAD_UNKNOWN_OR_NONUNIFORM");
+});
