@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { CLAIMS } from "../lib/scientific-framework.mjs";
 import { ADAPTATION_CLAIMS } from "../lib/adaptation-evidence.mjs";
 import { translate } from "../lib/i18n.mjs";
+import { MESSAGES } from "../lib/i18n-messages.mjs";
 import { summarizePrescriptionChange } from "../lib/adaptation-explanation.mjs";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 test("all registered scientific statements and limitations have Russian and Latvian translations",()=>{
@@ -19,7 +20,7 @@ test("static UI text is covered across all nine application screens",()=>{
   for(const page of ["index.html","program.html","profile.html","history.html","progress.html","integrations.html","workout.html","reset-password.html","oauth-consent.html"]){
     const html=read(page).replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,"");
     const text=[...html.matchAll(/>([^<>]+)</g)].map(m=>m[1].trim()).filter(t=>/[a-zA-Z]{2}/.test(t)&&!invariant.has(t)&&!/^&[a-z]+;$/.test(t));
-    for(const phrase of new Set(text))for(const lang of ["ru","lv"])assert.notEqual(translate(phrase,lang),phrase,page+": "+phrase);
+    for(const phrase of new Set(text))for(const lang of ["ru","lv"])assert.ok(Object.hasOwn(MESSAGES,phrase) && MESSAGES[phrase][lang]?.trim(),page+": "+phrase+" ("+lang+")");
   }
 });
 test("adaptation summaries localize only their display values",()=>{

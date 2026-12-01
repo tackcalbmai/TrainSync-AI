@@ -90,6 +90,7 @@ function renderProviderSummary(activity = {}, training = {}) {
   const anyOfficial = trainingConnected || activityConnected;
   const bothOfficial = trainingConnected && activityConnected;
   const pill = $("#providerState");
+  $("#providerHeading").textContent = t(anyOfficial ? "Garmin synchronization" : "Official API access pending");
 
   if (bothOfficial) {
     pill.textContent = t("GARMIN CONNECTED");
