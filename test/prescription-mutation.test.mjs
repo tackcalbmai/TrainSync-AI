@@ -154,3 +154,28 @@ test("generic review decisions do not mutate the next prescription", () => {
   assert.equal(result.reasonCode, "REVIEW_REQUIRED");
   assert.equal(result.exercise.sets.length, 2);
 });
+
+test("working load progression does not overwrite warmup weights",()=>{
+  const current=exercise();
+  const warmup={metricType:"reps",minReps:5,maxReps:5,weightKg:20,isWarmup:true};
+  current.sets.unshift(warmup);
+  const result=applyAdaptationDecision({exercise:current,decision:{action:"progress_load",progressionMode:"load_progression"},availableLoadsKg:[50,52.5]});
+  assert.equal(result.applied,true);
+  assert.deepEqual(result.exercise.sets[0],warmup);
+  assert.equal(result.exercise.sets[1].weightKg,52.5);
+});
+test("partly specified working resistance does not authorize uniform progression",()=>{
+  const current=exercise();current.sets[1].weightKg=null;
+  const result=applyAdaptationDecision({exercise:current,decision:{action:"progress_load",progressionMode:"load_progression"},availableLoadsKg:[50,52.5],lastObservedLoadKg:50});
+  assert.equal(result.applied,false);
+  assert.equal(result.reasonCode,"CURRENT_LOAD_UNKNOWN_OR_NONUNIFORM");
+});
+test("rep and duration progression preserve warmup targets",()=>{
+  const current=exercise();current.sets[0].isWarmup=true;
+  const result=applyAdaptationDecision({exercise:current,decision:{action:"progress_reps"}});
+  assert.deepEqual(result.exercise.sets[0],current.sets[0]);
+  const timed={sets:[{metricType:"duration_seconds",minDurationSeconds:20,maxDurationSeconds:25,isWarmup:true},{metricType:"duration_seconds",minDurationSeconds:20,maxDurationSeconds:25}]};
+  const next=applyAdaptationDecision({exercise:timed,decision:{action:"progress_duration"}});
+  assert.deepEqual(next.exercise.sets[0],timed.sets[0]);
+  assert.equal(next.exercise.sets[1].maxDurationSeconds,30);
+});
