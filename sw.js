@@ -1,4 +1,4 @@
-const CACHE = "trainsync-v25";
+const CACHE = "trainsync-v26";
 const ASSETS = [
   "/", "/index.html", "/styles.css", "/mobile-shell.css", "/accessibility.css", "/dialog-accessibility.js", "/workout-log.css", "/garmin-readiness-ui.css", "/next-session-insight.css", "/auth-ui.js", "/app.js", "/live-workout-launch.js", "/garmin-readiness-ui.js", "/next-session-insight-ui.js",
   "/workout", "/workout.html", "/workout-live.css", "/workout-live.js", "/workout-substitution.css", "/workout-substitution-ui.js",
@@ -8,7 +8,7 @@ const ASSETS = [
   "/progress", "/progress.html", "/progress.js",
   "/profile", "/profile.html", "/profile.css", "/account-security.css", "/profile.js", "/account-security.js",
   "/integrations", "/integrations.html", "/integrations.css", "/integrations.js",
-  "/insights.css", "/lib/progress.mjs", "/lib/workout.mjs", "/lib/live-workout-state.mjs", "/lib/exercise-substitution.mjs", "/lib/programming-engine.mjs", "/lib/program-client.js", "/lib/program-session-workout.mjs", "/lib/train-program-bridge.js", "/lib/exercise-catalog.mjs", "/lib/exercise-catalog-v3.mjs", "/lib/exercise-catalog-base-v2.mjs", "/lib/missed-session-policy.mjs", "/lib/auth-redirect.mjs", "/lib/password-policy.mjs", "/lib/timezone.mjs", "/lib/adaptation-explanation.mjs", "/lib/next-session-insight.mjs", "/lib/garmin-exercise-map.mjs", "/lib/garmin-target-policy.mjs", "/lib/garmin-workout-projection.mjs", "/lib/garmin-readiness-ui.mjs", "/lib/supabase-client.js", "/lib/i18n.mjs", "/lib/i18n-messages.mjs",
+  "/insights.css", "/lib/progress.mjs", "/lib/workout.mjs", "/lib/live-workout-state.mjs", "/lib/exercise-substitution.mjs", "/lib/programming-engine.mjs", "/lib/program-client.js", "/lib/program-session-workout.mjs", "/lib/train-program-bridge.js", "/lib/exercise-catalog.mjs", "/lib/exercise-catalog-v3.mjs", "/lib/exercise-catalog-base-v2.mjs", "/lib/missed-session-policy.mjs", "/lib/auth-redirect.mjs", "/lib/password-policy.mjs", "/lib/timezone.mjs", "/lib/adaptation-explanation.mjs", "/lib/next-session-insight.mjs", "/lib/garmin-exercise-map.mjs", "/lib/garmin-target-policy.mjs", "/lib/garmin-workout-projection.mjs", "/lib/garmin-readiness-ui.mjs", "/lib/supabase-client.js", "/lib/i18n.mjs", "/lib/i18n-messages.mjs", "/lib/i18n-exercises.mjs",
   "/icon.svg", "/manifest.webmanifest"
 ];
 self.addEventListener("install", (event) => { self.skipWaiting(); event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS))); });

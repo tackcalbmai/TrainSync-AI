@@ -1,3 +1,4 @@
+import { translate as t, getLanguage, exerciseLabel, labelCount } from "./lib/i18n.mjs";
 import { getProfile, getSession } from "./lib/supabase-client.js";
 import { currentLiveSet, substitutePendingExercise } from "./lib/live-workout-state.mjs";
 import { exerciseSubstitutionCandidates } from "./lib/exercise-substitution.mjs";
@@ -15,7 +16,7 @@ function writeState(value) { localStorage.setItem(ACTIVE_KEY, JSON.stringify(val
 function escapeHtml(value) { return String(value ?? "").replace(/[&<>\"]/g, (char) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[char])); }
 function showToast(message, success = false) {
   const toast = $("#toast"); if (!toast) return;
-  toast.textContent = message; toast.className = `toast show${success ? " success" : ""}`;
+  toast.textContent = t(message); toast.className = `toast show${success ? " success" : ""}`;
   clearTimeout(showToast.timer); showToast.timer = setTimeout(() => { toast.className = "toast"; }, 3600);
 }
 async function api(payload) {
@@ -30,7 +31,7 @@ function injectUi() {
   const current = $(".current-exercise");
   if (current && !$("#replaceExercise")) {
     const button = document.createElement("button");
-    button.id = "replaceExercise"; button.className = "substitute-button"; button.type = "button"; button.textContent = "REPLACE EXERCISE";
+    button.id = "replaceExercise"; button.className = "substitute-button"; button.type = "button"; button.textContent = t("REPLACE EXERCISE");
     current.appendChild(button);
     button.addEventListener("click", openSubstitution);
   }
@@ -49,16 +50,16 @@ function substitutionBadge() {
   if (!heading) return;
   const badge = document.createElement("div");
   badge.id = "substitutionBadge"; badge.className = "substitution-badge";
-  badge.innerHTML = `SUBSTITUTED <small>planned ${escapeHtml(item.plannedExerciseName || item.plannedExerciseKey)}</small>`;
+  badge.innerHTML = `SUBSTITUTED <small>planned ${escapeHtml(exerciseLabel(item.plannedExerciseKey,item.plannedExerciseName))}</small>`;
   heading.insertAdjacentElement("afterend", badge);
 }
 function renderCandidates() {
   const list = $("#substitutionList");
-  if (!candidates.length) { list.innerHTML = '<div class="substitution-empty">No sufficiently compatible replacement is available with the equipment in your profile. TrainSync will not invent a weak match just to fill the list.</div>'; return; }
+  if (!candidates.length) { list.innerHTML = `<div class="substitution-empty">${t("No sufficiently compatible replacement is available with the equipment in your profile. TrainSync will not invent a weak match just to fill the list.")}</div>`; return; }
   list.innerHTML = candidates.map((item) => {
     const reasons = (item.reasons || []).join(" · ");
     const warning = (item.warnings || []).length ? `<small>Trade-offs: ${escapeHtml(item.warnings.map((x) => x.replaceAll("_"," ")).join(" · "))}</small>` : "";
-    return `<button class="substitution-option" type="button" data-key="${escapeHtml(item.exerciseKey)}"><div><strong>${escapeHtml(item.name)}</strong><p>${escapeHtml(reasons)}</p>${warning}</div><div class="substitution-score"><b>${item.score}</b><span>${escapeHtml(String(item.tier || "match").toUpperCase())}</span></div></button>`;
+    return `<button class="substitution-option" type="button" data-key="${escapeHtml(item.exerciseKey)}"><div><strong>${escapeHtml(exerciseLabel(item.exerciseKey,item.name))}</strong><p>${escapeHtml(reasons)}</p>${warning}</div><div class="substitution-score"><b>${item.score}</b><span>${escapeHtml(String(item.tier || "match").toUpperCase())}</span></div></button>`;
   }).join("");
   for (const button of list.querySelectorAll(".substitution-option")) button.addEventListener("click", () => chooseSubstitution(button.dataset.key, button));
 }
@@ -67,8 +68,8 @@ async function openSubstitution() {
   const item = currentLiveSet(state);
   if (!item) return showToast("No pending set to replace.");
   profile ||= await getProfile().catch(() => null);
-  $("#substitutionTitle").textContent = `Replace ${item.exerciseName}`;
-  $("#substitutionList").innerHTML = '<div class="substitution-empty">Checking compatible movements…</div>';
+  $("#substitutionTitle").textContent = `${t("REPLACE EXERCISE")}: ${exerciseLabel(item.exerciseKey,item.exerciseName)}`;
+  $("#substitutionList").innerHTML = `<div class="substitution-empty">${t("Checking compatible movements…")}</div>`;
   $("#substitutionOverlay").hidden = false;
   try {
     if (state.workout?.programSessionId) {
@@ -90,7 +91,7 @@ async function chooseSubstitution(key, button) {
   const candidate = candidates.find((entry) => entry.exerciseKey === key);
   if (!candidate) return;
   for (const el of $("#substitutionList").querySelectorAll("button")) el.disabled = true;
-  button.textContent = "APPLYING…";
+  button.textContent = t("APPLYING…");
   try {
     let replacement = candidate;
     let assessment = candidate;

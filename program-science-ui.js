@@ -1,3 +1,4 @@
+import { translate as t, getLanguage, exerciseLabel, labelCount } from "./lib/i18n.mjs";
 import "./program-missed-session-ui.js";
 import "./program-adjustment-explain-ui.js";
 import { currentUser } from "./lib/supabase-client.js";
@@ -77,7 +78,7 @@ async function loadScienceTrace() {
       const philosophy = side.querySelector(".philosophy-card");
       side.insertBefore(card, philosophy || null);
     }
-    card.innerHTML = `<div class="mini-head"><span>SCIENCE TRACE</span><span>LATEST CHANGE</span></div>${traceMarkup(latest)}`;
+    card.innerHTML = `<div class="mini-head"><span>${t("SCIENCE TRACE")}</span><span>${t("LATEST CHANGE")}</span></div>${traceMarkup(latest)}`;
   } catch {
     // Science trace is explanatory UI only; it must never block the Program workspace.
   }

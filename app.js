@@ -1,4 +1,4 @@
-import { translate as t } from "./lib/i18n.mjs";
+import { translate as t, getLanguage, exerciseLabel, labelCount } from "./lib/i18n.mjs";
 import {
   completeWorkoutSession,
   createCompletionId,
@@ -54,7 +54,7 @@ function dateLabel(iso) {
   const same = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
   if (same(date, today)) return "Today";
   if (same(date, tomorrow)) return "Tomorrow";
-  return new Intl.DateTimeFormat("en", { weekday: "short", day: "numeric", month: "short" }).format(date);
+  return new Intl.DateTimeFormat(getLanguage(), { weekday: "short", day: "numeric", month: "short" }).format(date);
 }
 function showToast(message, success = false) {
   toast.textContent = t(message);
@@ -121,15 +121,15 @@ function setAuthUi() {
 
 function renderWorkout(workout, validation = validateWorkout(workout)) {
   currentWorkout = workout;
-  $("#workoutTitle").textContent = workout.title;
+  $("#workoutTitle").textContent = t(workout.title);
   $("#workoutDate").textContent = dateLabel(workout.scheduledDate);
-  $("#workoutIntensity").textContent = String(workout.intensity || "program").toUpperCase();
+  $("#workoutIntensity").textContent = t(String(workout.intensity || "program").toUpperCase());
   $("#durationMetric").textContent = workout.estimatedDurationMinutes;
   $("#exerciseMetric").textContent = workout.exercises.length;
   $("#setMetric").textContent = workout.totalSets;
   const validationState = $("#validationState");
   validationState.className = `validation-state${validation.valid ? "" : " error"}`;
-  validationState.innerHTML = validation.valid ? `<span>✓</span> ${workout.programSessionId ? "PROGRAM SESSION READY" : "WORKOUT VALID"}` : `<span>!</span> ${validation.errors.length} VALIDATION ERRORS`;
+  validationState.innerHTML = validation.valid ? `<span>✓</span> ${t(workout.programSessionId ? "PROGRAM SESSION READY" : "WORKOUT VALID")}` : `<span>!</span> ${validation.errors.length} VALIDATION ERRORS`;
   publishButton.disabled = !validation.valid;
   const completed = workout.status === "completed";
   logSessionButton.disabled = completed || !validation.valid;
@@ -145,11 +145,11 @@ function renderWorkout(workout, validation = validateWorkout(workout)) {
     const rir = first.targetRir == null ? "" : ` · ${first.targetRir} RIR`;
     const load = display ? `${sets} × ${target} @ ${Number(display.value.toFixed(1))} ${display.label}${rir}` : `${sets} × ${target}${rir}`;
     const rest = first.restSec ?? 0;
-    const metricLabel = metricType(first) === "duration_seconds" ? "SETS × TIME" : "SETS × REPS";
+    const metricLabel = t(metricType(first) === "duration_seconds" ? "SETS × TIME" : "SETS × REPS");
     return `<div class="exercise-item">
       <div class="exercise-index">${String(index + 1).padStart(2, "0")}</div>
-      <div class="exercise-name"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.group || item.role || "strength")}</small></div>
-      <div class="exercise-load"><strong>${escapeHtml(load)}</strong><small>${display ? `${metricLabel} · LOAD` : metricLabel}</small></div>
+      <div class="exercise-name"><strong>${escapeHtml(exerciseLabel(item.exerciseKey,item.name))}</strong><small>${escapeHtml(String(item.group || item.role || "strength").split(" + ").map(x=>t(x)).join(" · "))}</small></div>
+      <div class="exercise-load"><strong>${escapeHtml(load)}</strong><small>${display ? `${metricLabel} · ${t("LOAD")}` : metricLabel}</small></div>
       <div class="exercise-rest"><strong>${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, "0")}</strong><small>REST</small></div>
     </div>`;
   }).join("");
@@ -202,6 +202,8 @@ async function persistWorkout(workout) {
   }
 }
 
+const demoCommands = ["Create a 50-minute upper-body workout tomorrow, moderate intensity.", ...[...document.querySelectorAll("[data-command]")].map(x=>x.dataset.command)];
+if(commandInput.value) commandInput.value=t(commandInput.value);
 async function buildWorkout({ demo = false } = {}) {
   const intent = commandInput.value.trim();
   if (!intent) return showToast("Describe the workout first.");
@@ -209,26 +211,22 @@ async function buildWorkout({ demo = false } = {}) {
 
   generateButton.disabled = true;
   processStrip.classList.add("active");
-  const states = demo ? ["LOADING DEMO ENGINE…", "BUILDING SAMPLE WORKOUT…", "VALIDATING WORKOUT…"] : ["UNDERSTANDING YOUR REQUEST…", "AI PROGRAMMING SETS / REPS / REST…", "VALIDATING WORKOUT…"];
-  let idx = 0;
-  processStrip.textContent = states[idx];
-  const pulse = setInterval(() => { idx = Math.min(idx + 1, states.length - 1); processStrip.textContent = states[idx]; }, 420);
+  processStrip.textContent = t(demo ? "LOADING DEMO ENGINE…" : "GENERATING WORKOUT…");
 
   try {
     const timezone = currentProfile?.timezone || browserTimezone();
-    const result = await api("/api/generate", { intent, timezone, demo }, { anonymous: demo });
+    const result = await api("/api/generate", { intent:demo ? (demoCommands.find(key=>t(key)===intent) || intent) : intent, timezone, demo, language:getLanguage() }, { anonymous: demo });
     currentWorkoutDbId = null;
     renderWorkout(result.workout, result.validation);
     localStorage.setItem("trainsync:lastWorkout", JSON.stringify(result.workout));
     if (!demo) await persistWorkout(result.workout);
     processStrip.textContent = t(demo ? "DEMO WORKOUT READY ✓" : "AI WORKOUT READY ✓");
-    showToast(demo ? "Demo loaded. Sign in to generate with AI." : `${result.workout.title} programmed by AI.`, true);
+    showToast(demo ? "Demo loaded. Sign in to generate with AI." : t("Workout created."), true);
     if (!demo) await refreshHistory();
   } catch (error) {
     processStrip.textContent = t("BUILD FAILED");
     showToast(error.message);
   } finally {
-    clearInterval(pulse);
     generateButton.disabled = false;
     setTimeout(() => processStrip.classList.remove("active"), 1500);
   }
@@ -277,7 +275,7 @@ async function openLogSession() {
     manualCompletionWorkoutId = currentWorkout.id;
   }
 
-  $("#logTitle").textContent = currentWorkout.title;
+  $("#logTitle").textContent = t(currentWorkout.title);
   $("#logDuration").value = currentWorkout.estimatedDurationMinutes || 50;
   $("#logFinishedAt").value = localDatetimeValue();
   $("#logNotes").value = "";
@@ -301,7 +299,7 @@ async function openLogSession() {
         <input class="log-rpe" type="number" min="1" max="10" step="0.5" placeholder="RPE" aria-label="RPE for set ${setIndex + 1}">
       </div>`;
     }).join("");
-    return `<section class="log-exercise"><div class="log-exercise-head"><strong>${escapeHtml(exercise.name)}</strong><span>${escapeHtml(exercise.group || exercise.role || "strength")}</span></div><div class="log-set-header"><span>SET</span><span>PLANNED</span><span>${timed ? "ACTUAL SEC" : "ACTUAL REPS"}</span><span>LOAD · ${unit}</span><span>RIR</span><span>RPE</span></div>${rows}</section>`;
+    return `<section class="log-exercise"><div class="log-exercise-head"><strong>${escapeHtml(exerciseLabel(exercise.exerciseKey,exercise.name))}</strong><span>${escapeHtml(String(exercise.group || exercise.role || "strength").split(" + ").map(x=>t(x)).join(" · "))}</span></div><div class="log-set-header"><span>${t("SET")}</span><span>${t("PLANNED")}</span><span>${t(timed ? "ACTUAL SEC" : "ACTUAL REPS")}</span><span>LOAD · ${unit}</span><span>RIR</span><span>RPE</span></div>${rows}</section>`;
   }).join("");
 
   $("#logModal").hidden = false;
@@ -481,9 +479,9 @@ async function configureGarminPublishAction() {
 function renderHistory(rows) {
   const list = $("#historyList");
   const visible = (rows || []).filter((row) => row.status !== "archived");
-  if (!visible.length) { list.innerHTML = '<div class="history-empty">No synced workouts yet.</div>'; return; }
+  if (!visible.length) { list.innerHTML = `<div class="history-empty">${t("No synced workouts yet.")}</div>`; return; }
   list.innerHTML = visible.slice(0, 5).map((row) => `<button class="history-item" data-db-id="${escapeHtml(row.id)}" data-client-id="${escapeHtml(row.client_workout_id)}">
-    <span><strong>${escapeHtml(row.title)}</strong><small>${escapeHtml(row.scheduled_date || "Unscheduled")}</small></span>
+    <span><strong>${escapeHtml(t(row.title))}</strong><small>${escapeHtml(row.scheduled_date || t("Unscheduled"))}</small></span>
     <em>${escapeHtml(row.status.toUpperCase())}</em>
   </button>`).join("");
   for (const button of list.querySelectorAll(".history-item")) {
@@ -509,16 +507,16 @@ function renderWeek(rows) {
     const date = new Date(`${row.scheduled_date}T12:00:00`);
     return date >= monday && date <= sunday;
   }).sort((a, b) => a.scheduled_date.localeCompare(b.scheduled_date));
-  $("#weekSessionCount").textContent = `${weekly.length} SESSIONS`;
+  $("#weekSessionCount").textContent = labelCount(weekly.length,"sessions");
   if (!weekly.length) { list.innerHTML = '<div class="history-empty">No scheduled sessions this week.</div>'; return; }
   const nextIndex = weekly.findIndex((row) => row.status !== "completed" && new Date(`${row.scheduled_date}T23:59:59`) >= now);
   list.innerHTML = weekly.slice(0, 5).map((row, index) => {
     const date = new Date(`${row.scheduled_date}T12:00:00`);
-    const dayLabel = new Intl.DateTimeFormat("en", { weekday:"short" }).format(date).toUpperCase();
+    const dayLabel = new Intl.DateTimeFormat(getLanguage(), { weekday:"short" }).format(date).toUpperCase();
     const done = row.status === "completed";
     const next = index === nextIndex;
     const state = done ? "DONE" : next ? "NEXT" : row.status === "published" ? "READY" : "PLANNED";
-    return `<div class="week-row${next ? " active" : ""}"><span>${escapeHtml(dayLabel)}</span><strong>${escapeHtml(row.title.toUpperCase())}</strong><em class="${done ? "done" : ""}">${escapeHtml(state)}</em></div>`;
+    return `<div class="week-row${next ? " active" : ""}"><span>${escapeHtml(dayLabel)}</span><strong>${escapeHtml(t(row.title))}</strong><em class="${done ? "done" : ""}">${escapeHtml(t(state))}</em></div>`;
   }).join("");
 }
 
@@ -551,7 +549,7 @@ async function refreshOverview() {
   } catch { resetOverview(); }
 }
 
-for (const chip of document.querySelectorAll("[data-command]")) chip.addEventListener("click", () => { commandInput.value = chip.dataset.command; commandInput.focus(); });
+for (const chip of document.querySelectorAll("[data-command]")) chip.addEventListener("click", () => { commandInput.value = t(chip.dataset.command); commandInput.focus(); });
 generateButton.addEventListener("click", () => buildWorkout());
 publishButton.addEventListener("click", publishWorkout);
 logSessionButton.addEventListener("click", openLogSession);

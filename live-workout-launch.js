@@ -1,3 +1,4 @@
+import { translate as t, getLanguage, exerciseLabel, labelCount } from "./lib/i18n.mjs";
 import { currentUser, getProfile, listWorkouts, saveWorkout } from "./lib/supabase-client.js";
 import { loadNextActiveProgramWorkout } from "./lib/train-program-bridge.js";
 import { validateWorkout } from "./lib/workout.mjs";
@@ -12,7 +13,7 @@ function readJson(key) {
 }
 function show(message) {
   if (!toast) return;
-  toast.textContent = message;
+  toast.textContent = t(message);
   toast.className = "toast show";
   clearTimeout(show.timer);
   show.timer = setTimeout(() => { toast.className = "toast"; }, 3600);
@@ -64,7 +65,7 @@ async function launch() {
   }
 
   button.disabled = true;
-  button.textContent = "PREPARING…";
+  button.textContent = t("PREPARING…");
   try {
     const workoutDbId = await resolveWorkoutDbId(workout);
     localStorage.setItem(LAUNCH_KEY, JSON.stringify({ workout, workoutDbId, launchedAt:new Date().toISOString() }));
