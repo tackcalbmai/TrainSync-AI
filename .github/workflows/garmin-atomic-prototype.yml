@@ -1,0 +1,44 @@
+name: Garmin atomic import prototype
+on:
+  pull_request:
+    paths:
+      - 'docs/garmin-atomic-import/**'
+      - '.github/workflows/garmin-atomic-prototype.yml'
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: fixture-only
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test rollback, ownership, replay and concurrent upload
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          run_sql() { docker exec -i "$PG_CONTAINER" psql -U postgres -v ON_ERROR_STOP=1 "$@"; }
+          run_sql < docs/garmin-atomic-import/fixture.sql
+          run_sql < docs/garmin-atomic-import/candidate.sql
+          run_sql < docs/garmin-atomic-import/assertions.sql
+          run_sql -At < docs/garmin-atomic-import/concurrent.sql > /tmp/fit-a & a=$!
+          run_sql -At < docs/garmin-atomic-import/concurrent.sql > /tmp/fit-b & b=$!
+          wait "$a"
+          wait "$b"
+          cat /tmp/fit-a /tmp/fit-b
+          test "$(cat /tmp/fit-a /tmp/fit-b | grep -Ec '^[0-9a-f-]{36}\|f$')" = 1
+          test "$(cat /tmp/fit-a /tmp/fit-b | grep -Ec '^[0-9a-f-]{36}\|t$')" = 1
+          test "$(run_sql -Atc "select count(*) from public.workout_sessions where user_id='33333333-3333-4333-8333-333333333333'")" = 1
+          test "$(run_sql -Atc "select count(*) from public.set_results where user_id='33333333-3333-4333-8333-333333333333'")" = 1
