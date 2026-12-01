@@ -1,0 +1,74 @@
+/* Shared responsive shell. Loaded last on every application screen. */
+:root{--tabbar-height:68px;--mobile-copy:#b2b9c0;--mobile-dim:#929ba4}
+html{scroll-padding-bottom:calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 18px);-webkit-text-size-adjust:100%}
+body.has-tabbar .app-shell{padding-bottom:calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 32px)}
+.app-tabbar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,600px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;min-height:var(--tabbar-height);padding:4px max(6px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));background:#101417;border:1px solid #30373e;border-bottom:0;border-radius:20px 20px 0 0;z-index:35;box-shadow:0 -4px 24px #0005}
+.app-tabbar a{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-width:0;min-height:52px;color:#a6afb8;text-decoration:none;text-align:center;border-radius:12px;padding:5px 2px;font:700 10px/1.2 system-ui,sans-serif;letter-spacing:0;overflow-wrap:anywhere}
+.app-tabbar a svg{display:block;width:24px;height:24px;flex-shrink:0}
+.app-tabbar a.active,.app-tabbar a[aria-current="page"]{color:#c8ff35;background:#c8ff3510}
+.app-tabbar a:focus-visible{outline:2px solid #c8ff35;outline-offset:-3px}
+.has-tabbar .toast{bottom:calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 12px);max-width:calc(100vw - 28px);width:max-content;white-space:normal;overflow-wrap:anywhere;font-size:13px;z-index:45}
+.language-row{display:flex;justify-content:flex-end;align-items:center;padding:10px 0 0}
+.language-picker{display:inline-flex;align-items:center;gap:8px;color:#b2b9c0;font-size:13px}
+.language-picker select{font-size:16px;min-height:44px;min-width:112px;max-width:180px;border:1px solid #394149;border-radius:10px;background:#151b20;color:#f3f4f6;padding:7px 10px;font-family:inherit}
+.profile-links{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.profile-links a{display:inline-flex;align-items:center;min-height:44px;color:#b2b9c0;font-size:13px}
+@media (max-width:960px),(pointer:coarse){
+  /* 16px minimum prevents iOS focus zoom without disabling user-controlled zoom. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),textarea,select{font-size:16px!important;min-width:0;max-width:100%;scroll-margin-block:24px 96px}
+  button:not([hidden]),input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),select{min-height:44px}
+  .app-shell{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));padding-top:env(safe-area-inset-top)}
+  .app-shell main,.app-shell section,.app-shell article,.app-shell aside,.app-shell fieldset,.app-shell label{min-width:0}
+  .topbar{height:auto;min-height:64px;gap:8px;flex-wrap:wrap;padding:6px 0}
+  .top-actions{gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .top-actions .program-top-link,.page-links{display:none}
+  .account-button,.connection-pill,.profile-back,.program-back,.integration-back{min-height:44px;font-size:11px;letter-spacing:0;padding:0 10px}
+  .app-tabbar{width:100%;border-radius:0;border-left:0;border-right:0}
+  .app-tabbar a{font-size:10px}
+  .hero-grid{padding-top:22px;gap:20px}
+  .hero-copy h1,.program-hero h1,.profile-intro h1,.integration-intro h1,.insight-hero h1{font-size:clamp(30px,8.5vw,46px);line-height:1.04;overflow-wrap:anywhere}
+  .hero-copy p,.program-hero p,.profile-intro p,.integration-intro p,.insight-hero p{font-size:14px;line-height:1.55;color:var(--mobile-copy)}
+  .profile-main,.program-main,.insight-main,.integration-main{padding-top:24px}
+  .command-footer{flex-direction:column;align-items:stretch;gap:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips button,.chips button:nth-child(3){display:inline-flex;align-items:center;font-size:11px;padding:8px 10px;letter-spacing:0}
+  .generate-button{justify-content:center;min-height:48px;font-size:13px;white-space:normal;letter-spacing:.02em}
+  .generate-button span{display:inline}
+  .load-card,.week-card{display:block}
+  .card-head,.builder-head,.profile-card-head{flex-wrap:wrap;gap:10px}
+  .program-state,.profile-state,.state-pill{white-space:normal;font-size:10px;overflow-wrap:anywhere}
+  .exercise-item{grid-template-columns:24px minmax(0,1fr) minmax(66px,auto);gap:8px}
+  .exercise-name strong,.exercise-load strong,.program-exercise strong,.session-main strong{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+  .exercise-name small,.exercise-load small,.metric-row small,.program-metrics small,.status-grid small,.stat-card small,.mini-head,.panel-label{font-size:10px;letter-spacing:.025em;line-height:1.4;color:var(--mobile-copy);overflow-wrap:anywhere}
+  .exercise-rest{display:block;grid-column:2/-1;text-align:right;font-size:11px}
+  .exercise-rest small{font-size:10px}
+  .profile-grid label,.builder-grid label,.priority-field,.day-fieldset legend,.priority-muscle-fieldset legend,.equipment-fieldset legend,.auth-card label,.log-card label,.recovery-form label{font-size:12px;letter-spacing:.01em;line-height:1.4}
+  .equipment-grid span,.day-grid span,.priority-muscle-grid span{min-height:44px;display:grid;place-items:center;font-size:11px;letter-spacing:0;overflow-wrap:anywhere}
+  .day-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .builder-footer{flex-direction:column;align-items:stretch}
+  .builder-footer>div span{display:block;font-size:11px}
+  .builder-footer button,.overview-actions button,.profile-save,.profile-signout,.import-actions button,.start-workout-button,.log-button,.auth-submit,.log-save,.log-cancel,.recovery-form button{font-size:12px;letter-spacing:.01em;line-height:1.3;white-space:normal;min-height:46px;height:auto;padding:12px}
+  .auth-switch{font-size:13px;letter-spacing:0}
+  .auth-card,.log-card,.rest-card,.edit-card,.finish-card,.recovery-card{max-width:100%;min-width:0}
+  .auth-card{max-height:calc(100dvh - 24px);overflow-y:auto}
+  .auth-card>p,.log-card>p,.recovery-card>p,.recovery-state,.log-hint,.provider-note,.import-actions>div,.import-result,.mode-toggle small,.equipment-fieldset p,.validation-banner,.overview-head p,.science-trace-main>p,.science-trace-claims ul,.science-trace-sources strong,.science-empty,.live-header p{font-size:13px;line-height:1.5;color:var(--mobile-copy)}
+  .log-set-row input{width:100%}
+  .log-set-row .log-set-check input{width:20px;height:20px;min-height:0}
+  .log-set-check{min-height:44px}
+  .log-set-row .log-rir,.log-set-row .log-rpe{min-width:0}
+  .status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .status-grid strong,.stat-card em,.session-toggle .session-metric,.program-metrics small{overflow-wrap:anywhere}
+  .live-shell{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+  .live-topbar{min-height:58px;padding-top:env(safe-area-inset-top)}
+  .live-exit,.complete-set,.set-secondary-actions button,.finish-actions button,.rest-actions button{min-height:48px;font-size:13px}
+  .recovery-shell{padding:16px;min-height:100dvh}
+  .recovery-card{padding:20px}
+}
+@media (max-width:390px){
+  .app-tabbar a{font-size:9px}
+  .topbar .brand{font-size:11px}
+  .top-actions .connection-pill{font-size:10px;padding:0 8px}
+  .account-button{font-size:10px}
+  .day-grid{gap:3px}
+  .day-grid span{font-size:10px}
+}

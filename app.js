@@ -1,3 +1,4 @@
+import { translate as t } from "./lib/i18n.mjs";
 import {
   completeWorkoutSession,
   createCompletionId,
@@ -56,7 +57,7 @@ function dateLabel(iso) {
   return new Intl.DateTimeFormat("en", { weekday: "short", day: "numeric", month: "short" }).format(date);
 }
 function showToast(message, success = false) {
-  toast.textContent = message;
+  toast.textContent = t(message);
   toast.className = `toast show${success ? " success" : ""}`;
   clearTimeout(showToast.timer);
   showToast.timer = setTimeout(() => { toast.className = "toast"; }, 3600);
@@ -108,13 +109,13 @@ function setAuthUi() {
   const button = $("#accountButton");
   const sync = $("#cloudSyncState");
   if (user) {
-    button.textContent = "ACCOUNT";
+    button.textContent = t("ACCOUNT");
     button.classList.add("signed-in");
-    sync.textContent = "Cloud sync on";
+    sync.textContent = t("Cloud sync on");
   } else {
-    button.textContent = "SIGN IN";
+    button.textContent = t("SIGN IN");
     button.classList.remove("signed-in");
-    sync.textContent = "Sign in to sync";
+    sync.textContent = t("Sign in to sync");
   }
 }
 
@@ -132,7 +133,7 @@ function renderWorkout(workout, validation = validateWorkout(workout)) {
   publishButton.disabled = !validation.valid;
   const completed = workout.status === "completed";
   logSessionButton.disabled = completed || !validation.valid;
-  logSessionButton.textContent = completed ? "SESSION LOGGED" : "LOG SESSION";
+  logSessionButton.textContent = t(completed ? "SESSION LOGGED" : "LOG SESSION");
 
   $("#exerciseList").innerHTML = workout.exercises.map((item, index) => {
     const sets = item.sets.length;
@@ -178,7 +179,7 @@ async function loadProgramWorkout() {
     currentWorkoutDbId = result.workoutDbId;
     renderWorkout(result.workout, result.validation);
     localStorage.setItem("trainsync:lastWorkout", JSON.stringify(result.workout));
-    $("#cloudSyncState").textContent = "Active program synced";
+    $("#cloudSyncState").textContent = t("Active program synced");
     return true;
   } catch (error) {
     showToast(error.message === "ACTIVE_PROGRAM_SESSION_INVALID" ? "Active program session needs review before training." : `Program: ${error.message}`);
@@ -192,10 +193,10 @@ async function persistWorkout(workout) {
   try {
     const row = await saveWorkout(workout);
     currentWorkoutDbId = row?.id || currentWorkoutDbId;
-    $("#cloudSyncState").textContent = "Synced to cloud";
+    $("#cloudSyncState").textContent = t("Synced to cloud");
     return row;
   } catch (error) {
-    $("#cloudSyncState").textContent = "Cloud sync failed";
+    $("#cloudSyncState").textContent = t("Cloud sync failed");
     showToast(`Cloud sync: ${error.message}`);
     return null;
   }
@@ -220,11 +221,11 @@ async function buildWorkout({ demo = false } = {}) {
     renderWorkout(result.workout, result.validation);
     localStorage.setItem("trainsync:lastWorkout", JSON.stringify(result.workout));
     if (!demo) await persistWorkout(result.workout);
-    processStrip.textContent = demo ? "DEMO WORKOUT READY ✓" : "AI WORKOUT READY ✓";
+    processStrip.textContent = t(demo ? "DEMO WORKOUT READY ✓" : "AI WORKOUT READY ✓");
     showToast(demo ? "Demo loaded. Sign in to generate with AI." : `${result.workout.title} programmed by AI.`, true);
     if (!demo) await refreshHistory();
   } catch (error) {
-    processStrip.textContent = "BUILD FAILED";
+    processStrip.textContent = t("BUILD FAILED");
     showToast(error.message);
   } finally {
     clearInterval(pulse);
@@ -244,7 +245,7 @@ async function publishWorkout() {
     if (getSession() && !currentWorkoutDbId) await persistWorkout(currentWorkout);
     const result = await api("/api/publish", { workout:currentWorkout });
     currentWorkout = { ...currentWorkout, status:"published" };
-    $("#lastPublish").textContent = "just now";
+    $("#lastPublish").textContent = t("just now");
     processStrip.textContent = `SENT TO GARMIN · ${result.providerResourceId}`;
     localStorage.setItem("trainsync:lastWorkout", JSON.stringify(currentWorkout));
     if (getSession() && currentWorkoutDbId) {
@@ -253,7 +254,7 @@ async function publishWorkout() {
     }
     showToast("Workout sent through the official Garmin provider.", true);
   } catch (error) {
-    processStrip.textContent = "PUBLISH FAILED";
+    processStrip.textContent = t("PUBLISH FAILED");
     showToast(error.message);
   } finally {
     publishButton.disabled = false;
@@ -339,7 +340,7 @@ async function submitLogSession(event) {
   if (!currentWorkout || !currentUser()) return;
   const saveButton = $("#logSave");
   saveButton.disabled = true;
-  saveButton.textContent = "SAVING…";
+  saveButton.textContent = t("SAVING…");
 
   try {
     const sets = [...document.querySelectorAll("#logExerciseList .log-set-row")]
@@ -389,7 +390,7 @@ async function submitLogSession(event) {
     showToast(error.message || "Could not save completed session.");
   } finally {
     saveButton.disabled = false;
-    saveButton.textContent = "SAVE COMPLETED SESSION ↗";
+    saveButton.textContent = t("SAVE COMPLETED SESSION ↗");
   }
 }
 
@@ -400,9 +401,9 @@ function openAuth(mode = "signin") {
   clearAuthFeedback();
   modal.hidden = false;
   document.body.classList.add("modal-open");
-  $("#authMode").textContent = signingUp ? "CREATE ACCOUNT" : "SIGN IN";
-  $("#authSubmit").textContent = signingUp ? "CREATE ACCOUNT" : "SIGN IN";
-  $("#authSwitch").textContent = signingUp ? "Already have an account? Sign in" : "New here? Create account";
+  $("#authMode").textContent = t(signingUp ? "CREATE ACCOUNT" : "SIGN IN");
+  $("#authSubmit").textContent = t(signingUp ? "CREATE ACCOUNT" : "SIGN IN");
+  $("#authSwitch").textContent = t(signingUp ? "Already have an account? Sign in" : "New here? Create account");
   $("#authPassword").autocomplete = signingUp ? "new-password" : "current-password";
   $("#authPassword").minLength = signingUp ? 8 : 1;
   modal.dataset.mode = mode;
@@ -470,7 +471,7 @@ async function configureGarminPublishAction() {
     garminProviderMode = status?.mode || "mock";
     const available = garminProviderMode === "official" && status?.connected && status?.authorizationValid;
     publishButton.hidden = !available;
-    if (available) publishButton.querySelector("span:last-child").textContent = "SEND TO GARMIN";
+    if (available) publishButton.querySelector("span:last-child").textContent = t("SEND TO GARMIN");
   } catch {
     garminProviderMode = "mock";
     publishButton.hidden = true;
@@ -529,7 +530,7 @@ async function refreshHistory() {
 function resetOverview() {
   $("#strengthTrendValue").textContent = "—";
   $("#strengthTrendValue").style.color = "";
-  $("#strengthTrendLabel").textContent = currentUser() ? "complete a session" : "sign in to track";
+  $("#strengthTrendLabel").textContent = t(currentUser() ? "complete a session" : "sign in to track");
   $("#strengthSpark").innerHTML = Array.from({ length:8 }, () => '<i style="--h:3%"></i>').join("");
 }
 async function refreshOverview() {
@@ -540,7 +541,7 @@ async function refreshOverview() {
     const trend = summary.trendPct;
     $("#strengthTrendValue").textContent = trend == null ? "—" : `${trend > 0 ? "+" : ""}${trend.toFixed(1)}%`;
     $("#strengthTrendValue").style.color = trend > 0 ? "var(--accent)" : trend < 0 ? "var(--danger)" : "";
-    $("#strengthTrendLabel").textContent = !summary.hasData ? "complete a session" : trend == null ? "building 4-week baseline" : "training volume";
+    $("#strengthTrendLabel").textContent = t(!summary.hasData ? "complete a session" : trend == null ? "building 4-week baseline" : "training volume");
     const max = Math.max(1, ...summary.weeklyVolume.map((week) => Number(week.volumeKg) || 0));
     $("#strengthSpark").innerHTML = summary.weeklyVolume.map((week) => {
       const volume = Number(week.volumeKg) || 0;

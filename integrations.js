@@ -1,3 +1,4 @@
+import { translate as t } from "./lib/i18n.mjs";
 import { currentUser, getSession, refreshSession } from "./lib/supabase-client.js";
 import { signInRedirectUrl } from "./lib/auth-redirect.mjs";
 
@@ -6,7 +7,7 @@ const toast = $("#toast");
 let selectedFile = null;
 
 function showToast(message, success = false) {
-  toast.textContent = message;
+  toast.textContent = t(message);
   toast.className = `toast show${success ? " success" : ""}`;
   clearTimeout(showToast.timer);
   showToast.timer = setTimeout(() => { toast.className = "toast"; }, 3600);
@@ -141,7 +142,7 @@ function selectFile(file) {
   $("#importButton").disabled = true;
   $("#importResult").hidden = true;
   if (!file) {
-    $("#fitFileName").textContent = "Choose a Garmin activity file";
+    $("#fitFileName").textContent = t("Choose a Garmin activity file");
     return;
   }
   const extension = file.name.toLowerCase().split(".").pop();
