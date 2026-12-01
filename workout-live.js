@@ -292,7 +292,8 @@ async function initialize() {
   const launch = readJson(LAUNCH_KEY);
   const existing = readJson(ACTIVE_KEY);
 
-  if (launch?.workout) {
+  if (existing?.workout && existing.finishedAt && existing.uploadState !== "saved") { state=existing; clearLaunch(); }
+  else if (launch?.workout) {
     if (existing?.workout && !existing.finishedAt && !sameWorkout(existing.workout, launch.workout)) {
       const replace = window.confirm(t("A different live workout is already saved on this device. Start the new workout and replace the old live state?"));
       state = replace ? createLiveWorkoutState({ workout:launch.workout, workoutDbId:launch.workoutDbId }) : existing;

@@ -121,7 +121,7 @@ try{
         await page.locator("#startWorkoutButton").click();
         await page.waitForURL("**/workout");
         await page.locator("#actualMetric").waitFor();
-        await page.waitForFunction(()=>document.querySelector("#exerciseName").textContent!=="Workout");
+        await page.locator("#exerciseName").filter({hasText:exerciseLabel(workout.exercises[0].exerciseKey,workout.exercises[0].name,"ru")}).waitFor();
         assert.equal(await page.locator("#actualWeight").inputValue(),"","Unknown weight must stay blank");
         assert.equal(await page.locator("#exerciseName").innerText(),exerciseLabel(workout.exercises[0].exerciseKey,workout.exercises[0].name,"ru"));
         await layout(page,"ru",false);

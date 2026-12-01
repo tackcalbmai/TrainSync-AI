@@ -52,13 +52,14 @@ async function launch() {
     show("Sign in to start a live workout.");
     return;
   }
+  const active = readJson(ACTIVE_KEY);
+  if (active?.workout && active.finishedAt && active.uploadState !== "saved") { location.href="/workout"; return; }
   const workout = readJson("trainsync:lastWorkout");
   if (!workout?.title) return show("No workout is loaded yet.");
   if (workout.status === "completed") return show("This workout is already completed.");
   const validation = validateWorkout(workout);
   if (!validation.valid) return show("This workout must pass validation before it can start.");
 
-  const active = readJson(ACTIVE_KEY);
   if (active?.workout && active.uploadState !== "saved" && sameWorkout(active.workout, workout)) {
     location.href = "/workout";
     return;
@@ -82,6 +83,7 @@ function refreshResumeLabel() {
   if (!button) return;
   const active = readJson(ACTIVE_KEY);
   const current = readJson("trainsync:lastWorkout");
+  if (active?.workout && active.finishedAt && active.uploadState !== "saved") { button.innerHTML = `${t("RETRY SAVE →")}`; return; }
   if (active?.workout && current && sameWorkout(active.workout, current) && active.uploadState !== "saved") button.innerHTML = `${t(active.finishedAt ? "RETRY SAVE →" : "RESUME WORKOUT")} <span>→</span>`;
 }
 
