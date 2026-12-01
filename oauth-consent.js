@@ -113,7 +113,7 @@ authForm.addEventListener("submit", async (event) => {
     }
   }
   authSubmit.disabled = true;
-  authSubmit.textContent = authMode === "signup" ? "CREATING…" : "SIGNING IN…";
+  authSubmit.textContent = t(authMode === "signup" ? "CREATING…" : "SIGNING IN…");
   try {
     const result = authMode === "signup" ? await signUp(email, password) : await signIn(email, password);
     if (authMode === "signup" && !result?.access_token) {
