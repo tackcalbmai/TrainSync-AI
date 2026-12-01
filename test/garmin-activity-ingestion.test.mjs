@@ -54,3 +54,22 @@ test("active program-session shaped records can be high-confidence Garmin match 
   assert.equal(result.confidence, "high");
   assert.equal(result.best.workoutId, "program-session-1");
 });
+
+test("different variants, unresolved decoder identities and excess sets do not inherit planned targets",()=>{
+  const workout={payload:{exercises:[{exerciseKey:"barbell_bench_press",name:"Barbell Bench Press",sets:[{targetReps:8,weightKg:80}]}]}};
+  for(const set of [
+    {exerciseName:"Dumbbell Bench Press",exerciseKey:"dumbbell_bench_press",setIndex:1},
+    {exerciseName:"Barbell Bench Press",exerciseKey:null,setIndex:1},
+    {exerciseName:"Barbell Bench Press",exerciseKey:"barbell_bench_press",setIndex:2},
+    {exerciseName:"Barbell Bench Press",exerciseKey:"barbell_bench_press",setIndex:1,metricType:"duration_seconds"},
+    {exerciseName:"Barbell Bench Press",exerciseKey:"barbell_bench_press",setIndex:1,isWarmup:true}
+  ])assert.equal(targetForGarminSet(set,workout).plannedExerciseKey,null);
+});
+test("same title and date cannot override incompatible exercise identity or tied candidates",()=>{
+  const workout={id:"one",title:"Upper A",status:"planned",sport:"strength",scheduled_date:"2026-12-01",timezone:"Europe/Riga",payload:{exercises:[{exerciseKey:"barbell_bench_press",name:"Barbell Bench Press",sets:[{targetReps:8}]}]}};
+  const activity={title:"Upper A",startedAt:"2026-12-01T10:00:00Z",summary:{totalSets:1},sets:[{exerciseName:"Barbell Bench Press",exerciseKey:null,setIndex:1,reps:8}]};
+  assert.equal(matchGarminActivityToWorkout(activity,[workout]).matched,false);
+  activity.sets[0].exerciseKey="barbell_bench_press";
+  assert.equal(matchGarminActivityToWorkout(activity,[workout]).matched,true);
+  assert.equal(matchGarminActivityToWorkout(activity,[workout,{...workout,id:"two"}]).matched,false);
+});
