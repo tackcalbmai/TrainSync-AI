@@ -57,3 +57,8 @@ test("unique exact FIT enum pair establishes identity; compatible or missing pai
 test("explicit running activity is not relabeled strength by incidental set messages",()=>{
   assert.equal(normalizeGarminActivity({sessionMesgs:[{sport:"running"}],setMesgs:[{repetitions:8}]}).isStrength,false);
 });
+
+test("FIT enum strings with SDK casing resolve identically to numeric IDs",()=>{
+  const result=normalizeGarminActivity({sessionMesgs:[{sport:"training",subSport:"strength_training"}],setMesgs:[{repetitions:8,category:["benchPress"],categorySubtype:["barbellBenchPress"]}]});
+  assert.equal(result.sets[0].exerciseKey,"barbell_bench_press");
+});
